@@ -9,6 +9,7 @@ interface Product {
   image?: string;
   images?: string[];
   isVideo?: boolean;
+  poster?: string;
   priceUSD?: number;
 }
 
@@ -51,6 +52,7 @@ export default function CategorySection({
               image={product.image}
               images={product.images}
               isVideo={product.isVideo}
+              poster={product.poster}
               priceUSD={product.priceUSD}
               imageLoading={isFirstSection ? "eager" : "lazy"}
               enableImageZoom={category === "Fundas Neopren"}

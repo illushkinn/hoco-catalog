@@ -1,9 +1,10 @@
 import { Button } from "@/components/ui/button";
-import { ShoppingCart, ChevronLeft, ChevronRight } from "lucide-react";
+import { ShoppingCart, ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 import { formatPriceARS } from "@/components/priceUtils";
-import { useState } from "react";
-import Lightbox from "@/components/Lightbox";
+import { lazy, Suspense, useRef, useState } from "react";
+
+const Lightbox = lazy(() => import("@/components/Lightbox"));
 
 interface ProductCardProps {
   id: string;
@@ -13,6 +14,7 @@ interface ProductCardProps {
   image?: string;
   images?: string[];
   isVideo?: boolean;
+  poster?: string;
   priceUSD?: number;
   imageLoading?: "lazy" | "eager";
   enableImageZoom?: boolean;
@@ -26,6 +28,7 @@ export default function ProductCard({
   image,
   images,
   isVideo = false,
+  poster,
   priceUSD,
   imageLoading = "lazy",
 }: ProductCardProps) {
@@ -33,6 +36,8 @@ export default function ProductCard({
   const isAvailable = status === "Disponible";
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   const allImages = images || (image ? [image] : []);
   const hasMultipleImages = allImages.length > 1;
@@ -45,8 +50,18 @@ export default function ProductCard({
         name,
         price_ars,
         image: allImages[0] || "",
-        thumbnail: isVideo ? "/VT_45_kg_anti_espia/VT-45KG.webp" : undefined,
+        thumbnail: isVideo ? poster || "/VT_45_kg_anti_espia/VT-45KG.webp" : undefined,
       });
+    }
+  };
+
+  const togglePlay = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      void video.play();
+    } else {
+      video.pause();
     }
   };
 
@@ -90,18 +105,41 @@ export default function ProductCard({
             }
           >
             {isVideo ? (
-              <video
-                src={allImages[0]}
-                className="w-full h-full object-contain"
-                style={{ objectPosition: "center center" }}
-                autoPlay
-                loop
-                muted
-                playsInline
-                onError={() => {
-                  console.warn(`Failed to load video: ${allImages[0]}`);
-                }}
-              />
+              <>
+                <video
+                  ref={videoRef}
+                  src={allImages[0]}
+                  poster={poster}
+                  className="w-full h-full object-contain"
+                  style={{ objectPosition: "center center" }}
+                  loop
+                  muted
+                  playsInline
+                  preload="none"
+                  onClick={togglePlay}
+                  onPlay={() => setIsPlaying(true)}
+                  onPause={() => setIsPlaying(false)}
+                  aria-label={`Video demostrativo de ${name}`}
+                  onError={() => {
+                    console.warn(`Failed to load video: ${allImages[0]}`);
+                  }}
+                />
+                {!isPlaying && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      togglePlay();
+                    }}
+                    className="absolute inset-0 flex items-center justify-center bg-black/10"
+                    aria-label={`Reproducir video de ${name}`}
+                  >
+                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-black/70 text-white shadow-lg backdrop-blur-sm">
+                      <Play className="ml-1 h-7 w-7" fill="currentColor" />
+                    </span>
+                  </button>
+                )}
+              </>
             ) : (
               <img
                 src={allImages[currentImageIndex]}
@@ -189,14 +227,16 @@ export default function ProductCard({
       </div>
 
       {isLightboxOpen && !isVideo && (
-        <Lightbox
-          images={allImages.map((src) => ({
-            src,
-            alt: `${name}, marca HOCO`,
-          }))}
-          initialIndex={currentImageIndex}
-          onClose={closeLightbox}
-        />
+        <Suspense fallback={null}>
+          <Lightbox
+            images={allImages.map((src) => ({
+              src,
+              alt: `${name}, marca HOCO`,
+            }))}
+            initialIndex={currentImageIndex}
+            onClose={closeLightbox}
+          />
+        </Suspense>
       )}
     </>
   );

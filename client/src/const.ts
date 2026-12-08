@@ -31,6 +31,7 @@ interface Product {
   compatibility?: string[];
   connector?: "USB-C" | "Lightning" | "Micro USB" | "USB-C to USB-C" | "USB-C to Lightning" | "N/A";
   isVideo?: boolean;
+  poster?: string;
   priceUSD?: number;
 }
 
@@ -38,8 +39,8 @@ type ProductCategory = "Protectores de Pantalla" | "Cables" | "Auriculares" | "F
 
 export const PRODUCTS_DATA: Record<ProductCategory, Product[]> = {
   "Protectores de Pantalla": [
-    { id: "vt-45kg-demo1", name: "VT 45KG Anti-Espía", price_ars: 3750, status: "Disponible", image: VIDEO_VT("vt45(1).mp4"), description: "Vidrio Templado Ultra Resistente 45KG | Anti-Espía | Protección Premium | Precio por Mayor", compatibility: ["Universal"], isVideo: true },
-    { id: "vt-45kg-demo2", name: "VT 45KG", price_ars: 3750, status: "Disponible", image: VIDEO_VT("vt45(2).mp4"), description: "Vidrio Templado Ultra Resistente 45KG | Protección Premium | Precio por Mayor", compatibility: ["Universal"], isVideo: true },
+    { id: "vt-45kg-demo1", name: "VT 45KG Anti-Espía", price_ars: 3750, status: "Disponible", image: VIDEO_VT("vt45(1).mp4"), poster: VIDEO_VT("VT-45KG(1).webp"), description: "Vidrio Templado Ultra Resistente 45KG | Anti-Espía | Protección Premium | Precio por Mayor", compatibility: ["Universal"], isVideo: true },
+    { id: "vt-45kg-demo2", name: "VT 45KG", price_ars: 3750, status: "Disponible", image: VIDEO_VT("vt45(2).mp4"), poster: VIDEO_VT("VT-45KG(2).webp"), description: "Vidrio Templado Ultra Resistente 45KG | Protección Premium | Precio por Mayor", compatibility: ["Universal"], isVideo: true },
   ],
 
   "Cables": [
