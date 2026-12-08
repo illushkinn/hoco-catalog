@@ -54,3 +54,8 @@ pnpm-debug.log*
 # Coverage and test outputs
 coverage/
 *.lcov
+
+# Local source data (supplier spreadsheets, big files)
+data/source/
+*.xlsx
+*.Zone.Identifier
