@@ -1,6 +1,6 @@
 # 📱 Hoco Catalog
 
-Catálogo web para venta mayorista de accesorios HOCO en Mar del Plata, Argentina.
+Catálogo web para venta mayorista de accesorios HOCO en Argentina.
 
 ## 🚀 Quick Start
 

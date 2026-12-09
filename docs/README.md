@@ -1,6 +1,6 @@
 # 📱 Hoco Catalog - Catálogo de Accesorios
 
-Catálogo web para venta mayorista de accesorios HOCO en Mar del Plata, Argentina.
+Catálogo web para venta mayorista de accesorios HOCO en Argentina.
 
 ## 🚀 Tecnologías
 
@@ -83,7 +83,7 @@ Ver: `docs/IMAGENES.md` para más detalles.
 - **CUIT:** 20-19025451-9
 - **Marca:** Hoco Original
 - **Certificación:** EAC
-- **Ubicación:** Mar del Plata, Buenos Aires, Argentina
+- **Ubicación:** Argentina
 - **Contacto:** +54 9 11 2406 3009
 
 ## 🔧 Configuración

@@ -185,7 +185,7 @@ export default function Home() {
               <strong className="font-semibold text-neutral-900 dark:text-neutral-100">
                 HOCO
               </strong>
-              . Envíos a todo Mar del Plata y el país.
+              . Envíos a todo el país.
             </motion.p>
 
             {/* Features — justo debajo del texto */}
@@ -341,7 +341,7 @@ export default function Home() {
                   Tel: <a href="tel:+5491124063009" className="hover:text-amber-600 transition-colors font-medium">+54 9 11 2406 3009</a>
                 </p>
                 <p className="text-black dark:text-white">
-                  Mar del Plata, Buenos Aires, Argentina
+                  Argentina
                 </p>
               </div>
             </div>
@@ -363,7 +363,7 @@ export default function Home() {
                 Opciones de Entrega
               </h3>
               <div className="flex flex-col items-start justify-start gap-2 text-base text-black dark:text-white">
-                <p>Envío a Domicilio (MDP)</p>
+                <p>Envío a Domicilio</p>
                 <p>Envío a Todo el País</p>
                 <p className="text-xs mt-3 text-gray-600 dark:text-white">Consultar costos de envío</p>
               </div>
@@ -376,7 +376,7 @@ export default function Home() {
               © 2026 Cargadores Hoco EAC
             </p>
             <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-              Mar del Plata, Argentina
+              Argentina
             </p>
             <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
               CUIT: 20-19025451-9
