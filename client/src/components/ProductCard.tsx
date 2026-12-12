@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { ShoppingCart, ImageOff } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
-import { formatPriceRangeUSD } from "@/components/priceUtils";
+import { formatPriceRangeUSD, formatPriceUSD } from "@/components/priceUtils";
 import {
   defaultVariant,
   hasAvailableVariant,
@@ -93,6 +93,20 @@ export default function ProductCard({
       color: selectedVariant.color,
       priceUsd: selectedVariant.price,
     });
+    // Toast glass bajo demanda: el módulo se descarga recién al primer agregado.
+    void import("@/components/liquid-glass/glass-toast")
+      .then(({ toast }) =>
+        toast("Agregado al carrito", {
+          description: `${product.name}${label !== product.name ? ` · ${label}` : ""} — ${formatPriceUSD(selectedVariant.price)}`,
+          action: {
+            label: "Ver carrito",
+            onAction: () => window.dispatchEvent(new Event("hoco:open-cart")),
+          },
+        }),
+      )
+      .catch(() => {
+        // Sin toast el carrito igual sumó el ítem: feedback degradado.
+      });
   };
 
   const img = (

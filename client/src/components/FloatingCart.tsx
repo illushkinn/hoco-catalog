@@ -16,6 +16,13 @@ export default function FloatingCart() {
   const itemCount = getItemCount();
   const total = getTotal();
 
+  // El toast "Ver carrito" abre este panel vía evento global.
+  useEffect(() => {
+    const openCart = () => setIsOpen(true);
+    window.addEventListener("hoco:open-cart", openCart);
+    return () => window.removeEventListener("hoco:open-cart", openCart);
+  }, []);
+
   useEffect(() => {
     document.body.style.overflow = isOpen ? "hidden" : "";
     return () => {
