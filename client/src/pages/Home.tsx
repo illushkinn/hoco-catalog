@@ -1,84 +1,29 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { X } from "lucide-react";
-import CategorySection from "@/components/CategorySection";
+import CatalogBrowser from "@/components/CatalogBrowser";
 import FloatingCart from "@/components/FloatingCart";
 import FloatingActions from "@/components/FloatingActions";
 import HamburgerMenu from "@/components/HamburgerMenu";
-import { PRODUCTS_DATA, CATEGORIES } from "@/const";
 
 /**
- * Página principal del catálogo de accesorios para celulares
- * 
+ * Página principal del catálogo mayorista
+ *
  * Diseño: Analógico - Pizarrón Escolar
  * Enfoque: Mobile-first con Flexbox
  * - Paleta: Beige, marrón, colores cálidos
  * - Tipografía: Roboto (fuente oficial de Material Design)
  * - Dark mode soportado
- * - Precios en pesos argentinos (ARS)
+ * - Precios en USD (lista del proveedor)
  * - Carrito de compras funcional
  * - Integración con WhatsApp
  */
 export default function Home() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategories, setSelectedCategories] = useState<Set<string>>(
-    new Set() // Vacío inicialmente - sin categorías seleccionadas
-  );
-  const [showAvailableOnly, setShowAvailableOnly] = useState(false);
 
   // Scroll-linked hero parallax
   const { scrollY } = useScroll();
   const heroY = useTransform(scrollY, [0, 500], [0, 80]);
   const heroOpacity = useTransform(scrollY, [0, 400], [1, 0]);
-
-  // Filtrar productos según búsqueda y categorías
-  const filteredProducts = useMemo(() => {
-    const filtered: Record<string, typeof PRODUCTS_DATA[keyof typeof PRODUCTS_DATA]> = {};
-
-    Object.entries(PRODUCTS_DATA).forEach(([category, products]) => {
-      // Si no hay categorías seleccionadas, mostrar todas
-      if (selectedCategories.size > 0 && !selectedCategories.has(category)) return;
-
-      const categoryProducts = products.filter((product) => {
-        const matchesSearch = product.name
-          .toLowerCase()
-          .includes(searchTerm.toLowerCase());
-        const matchesAvailability = !showAvailableOnly || product.status === "Disponible";
-        return matchesSearch && matchesAvailability;
-      });
-
-      if (categoryProducts.length > 0) {
-        filtered[category] = categoryProducts;
-      }
-    });
-
-    return filtered;
-  }, [searchTerm, selectedCategories, showAvailableOnly]);
-
-  // Toggle categoría
-  const toggleCategory = (category: string) => {
-    const newSelected = new Set(selectedCategories);
-    if (newSelected.has(category)) {
-      newSelected.delete(category);
-    } else {
-      newSelected.add(category);
-    }
-    setSelectedCategories(newSelected);
-  };
-
-  // Reset filtros
-  const resetFilters = () => {
-    setSearchTerm("");
-    setSelectedCategories(new Set()); // Vacío - mostrar todas
-    setShowAvailableOnly(false);
-  };
-
-  const hasActiveFilters =
-    searchTerm !== "" ||
-    selectedCategories.size > 0 || // Cambio: ahora tener categorías seleccionadas es un filtro activo
-    showAvailableOnly;
 
   return (
     <div className="flex flex-col min-h-screen bg-white dark:bg-black">
@@ -104,8 +49,6 @@ export default function Home() {
             <HamburgerMenu
               searchTerm={searchTerm}
               setSearchTerm={setSearchTerm}
-              selectedCategories={selectedCategories}
-              toggleCategory={toggleCategory}
             />
           </div>
         </nav>
@@ -139,7 +82,7 @@ export default function Home() {
               }}
               className="text-xs sm:text-sm font-semibold tracking-[0.25em] uppercase text-neutral-400 dark:text-neutral-500 mb-6 sm:mb-8"
             >
-              Hoco · Accesorios Premium
+              Hoco · Catálogo mayorista
             </motion.p>
 
             {/* Main heading — oversized, editorial */}
@@ -181,11 +124,8 @@ export default function Home() {
               }}
               className="text-base sm:text-lg md:text-xl text-neutral-500 dark:text-neutral-400 max-w-lg mt-6 sm:mt-8 leading-relaxed"
             >
-              Cables y auriculares de la marca{" "}
-              <strong className="font-semibold text-neutral-900 dark:text-neutral-100">
-                HOCO
-              </strong>
-              . Envíos a todo el país.
+              Fundas, vidrios templados, mallas y accesorios para celulares y
+              tablets. Precios mayoristas en USD y envíos a todo el país.
             </motion.p>
 
             {/* Features — justo debajo del texto */}
@@ -198,11 +138,15 @@ export default function Home() {
             >
               <div className="flex items-center gap-2 text-sm sm:text-base text-neutral-600 dark:text-neutral-400">
                 <span className="text-amber-600 dark:text-amber-400 text-base sm:text-lg" aria-hidden="true">✓</span>
-                Entrega Rápida
+                Más de 2.300 productos
               </div>
               <div className="flex items-center gap-2 text-sm sm:text-base text-neutral-600 dark:text-neutral-400">
                 <span className="text-amber-600 dark:text-amber-400 text-base sm:text-lg" aria-hidden="true">✓</span>
-                Precios Mayoristas
+                Precios mayoristas en USD
+              </div>
+              <div className="flex items-center gap-2 text-sm sm:text-base text-neutral-600 dark:text-neutral-400">
+                <span className="text-amber-600 dark:text-amber-400 text-base sm:text-lg" aria-hidden="true">✓</span>
+                Envíos a todo el país
               </div>
             </motion.div>
           </motion.div>
@@ -214,95 +158,7 @@ export default function Home() {
 
       {/* Main Content */}
       <main id="main-content" className="container py-4 sm:py-8 flex-grow bg-white dark:bg-black">
-        {/* Filtros - Material Design - Mobile First */}
-        <div className="mb-6 sm:mb-8 pb-4 sm:pb-6">
-          <div className="flex flex-col items-stretch justify-start gap-3 sm:gap-4">
-            {/* Filtros de categoría - Mejorados */}
-            <div className="min-w-0">
-              <div className="flex flex-row items-center justify-between gap-2 mb-3 sm:mb-4 min-w-0">
-                <h2 className="text-xl sm:text-2xl font-semibold text-black dark:text-white min-w-0">
-                  Filtrar por Categoría
-                </h2>
-                <span className="text-base text-gray-600 dark:text-white font-medium shrink-0">
-                  {selectedCategories.size === 0 ? "Todas" : `${selectedCategories.size} de ${CATEGORIES.length}`}
-                </span>
-              </div>
-              <div className="flex flex-row flex-wrap items-center justify-start gap-2">
-                {CATEGORIES.map((category) => {
-                  const categoryCount = PRODUCTS_DATA[category as keyof typeof PRODUCTS_DATA]?.length || 0;
-                  const isSelected = selectedCategories.has(category);
-                  return (
-                    <Badge
-                      key={category}
-                      variant={isSelected ? "default" : "outline"}
-                      className={`cursor-pointer transition-all font-medium text-xs sm:text-sm px-3 sm:px-4 py-1.5 sm:py-2 ${
-                        isSelected
-                          ? "bg-neutral-900 text-white shadow-md"
-                          : "bg-card text-foreground border-2 border-border"
-                      }`}
-                      onClick={() => toggleCategory(category)}
-                      title={`${categoryCount} productos`}
-                    >
-                      {category}
-                      <span className="ml-1.5 text-xs font-semibold opacity-75">({categoryCount})</span>
-                    </Badge>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Filtro de disponibilidad y acciones */}
-            <div className="flex flex-row flex-wrap items-center justify-start gap-2 sm:gap-3 pt-2 sm:pt-3">
-              <Button
-                variant={showAvailableOnly ? "default" : "outline"}
-                size="sm"
-                onClick={() => setShowAvailableOnly(!showAvailableOnly)}
-                className={`w-full sm:w-auto min-h-[48px] font-semibold text-base transition-all ${
-                  showAvailableOnly
-                    ? "bg-primary text-primary-foreground shadow-md"
-                    : "bg-card text-foreground border-2 border-border"
-                }`}
-              >
-                {showAvailableOnly ? "✓" : "○"} Solo disponibles
-              </Button>
-
-              {hasActiveFilters && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={resetFilters}
-                  className="w-full sm:w-auto min-h-[48px] text-gray-600 dark:text-gray-400 font-semibold text-base transition-colors"
-                >
-                  <X className="w-4 h-4 sm:w-5 sm:h-5 mr-1" />
-                  Limpiar filtros
-                </Button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Productos */}
-        {Object.keys(filteredProducts).length > 0 ? (
-          <div>
-            {Object.entries(filteredProducts).map(([category, products], index) => (
-              <CategorySection
-                key={category}
-                category={category}
-                products={products}
-                isFirstSection={index === 0}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center py-8 sm:py-12 text-center">
-            <p className="text-gray-600 dark:text-white mb-3 sm:mb-4 font-normal text-lg min-w-0">
-              No se encontraron productos con los filtros seleccionados.
-            </p>
-            <Button variant="outline" onClick={resetFilters} className="w-full sm:w-auto min-h-[48px] font-medium text-base text-black dark:text-white border-black dark:border-white">
-              Limpiar filtros
-            </Button>
-          </div>
-        )}
+        <CatalogBrowser searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
       </main>
 
       {/* Footer */}

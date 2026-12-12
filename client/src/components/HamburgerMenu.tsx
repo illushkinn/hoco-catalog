@@ -1,27 +1,30 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Menu, X, Search, Sun, Moon } from "lucide-react";
+import { Menu, X, Search, Sun, Moon, LayoutGrid } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CATEGORIES, PRODUCTS_DATA } from "@/const";
 import { useTheme } from "@/contexts/ThemeContext";
 
 interface HamburgerMenuProps {
   searchTerm: string;
   setSearchTerm: (term: string) => void;
-  selectedCategories: Set<string>;
-  toggleCategory: (category: string) => void;
 }
 
 export default function HamburgerMenu({
   searchTerm,
   setSearchTerm,
-  selectedCategories,
-  toggleCategory,
 }: HamburgerMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
+
+  const goToCatalog = () => {
+    setIsOpen(false);
+    window.setTimeout(() => {
+      document
+        .getElementById("catalogo")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 50);
+  };
 
   // Bloquear scroll del body cuando el menú está abierto
   useEffect(() => {
@@ -131,40 +134,20 @@ export default function HamburgerMenu({
                 </div>
               </div>
 
-              {/* Categories */}
+              {/* Catálogo */}
               <div className="mb-8">
-                <h3 className="text-lg font-semibold mb-6 text-black dark:text-white">Categorías</h3>
-                <div className="flex flex-col gap-5">
-                  {CATEGORIES.map((category) => {
-                    const categoryCount = PRODUCTS_DATA[category as keyof typeof PRODUCTS_DATA]?.length || 0;
-                    const isSelected = selectedCategories.has(category);
-                    return (
-                      <button
-                        key={category}
-                        onClick={() => {
-                          toggleCategory(category);
-                        }}
-                        className={`flex flex-row items-center justify-between gap-3 min-h-[48px] px-6 py-5 transition-all font-medium text-left rounded-[0.77em] touch-manipulation focus-visible:ring-2 focus-visible:ring-offset-2 ${
-                          isSelected
-                            ? "bg-neutral-900 dark:bg-white text-white dark:text-black"
-                            : "bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white"
-                        }`}
-                      >
-                        <span className="text-base font-semibold">{category}</span>
-                        <Badge 
-                          variant={isSelected ? "secondary" : "outline"} 
-                          className={`text-sm font-bold px-3 py-1 ${
-                            isSelected 
-                              ? "bg-white/20 dark:bg-black/20 text-white dark:text-black" 
-                              : ""
-                          }`}
-                        >
-                          {categoryCount}
-                        </Badge>
-                      </button>
-                    );
-                  })}
-                </div>
+                <h3 className="text-lg font-semibold mb-4 text-black dark:text-white">Catálogo</h3>
+                <button
+                  type="button"
+                  onClick={goToCatalog}
+                  className="flex w-full flex-row items-center justify-between gap-3 min-h-[48px] px-4 py-4 transition-all font-medium text-left rounded-[0.77em] bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white touch-manipulation focus-visible:ring-2 focus-visible:ring-offset-2"
+                >
+                  <span className="flex items-center gap-3 text-base font-semibold">
+                    <LayoutGrid className="w-5 h-5" />
+                    Ver productos
+                  </span>
+                  <span className="text-sm text-gray-500 dark:text-gray-400">→</span>
+                </button>
               </div>
 
               {/* Espacio extra para scroll cómodo - MUY IMPORTANTE */}
@@ -180,7 +163,7 @@ export default function HamburgerMenu({
             >
               <button
                 type="button"
-                onClick={() => setIsOpen(false)}
+                onClick={goToCatalog}
                 className="w-full sm:w-auto min-h-[48px] py-4 px-6 bg-neutral-900 text-white font-semibold transition-colors rounded-[0.77em] text-base border-2 border-transparent dark:border-white focus-visible:ring-2 focus-visible:ring-offset-2"
               >
                 Ver Productos

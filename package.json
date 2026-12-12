@@ -4,10 +4,12 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "dev": "vite --host",
-    "build": "vite build",
+    "dev": "tsx scripts/build-catalog-public.ts && vite --host",
+    "build": "tsx scripts/build-catalog-public.ts && vite build",
     "preview": "vite preview --host",
     "check": "tsc --noEmit",
+    "data:import": "tsx scripts/import-supplier.ts",
+    "catalog:build": "tsx scripts/build-catalog-public.ts",
     "db:seed": "tsx scripts/seed-hoco.ts",
     "format": "prettier --write ."
   },
@@ -80,6 +82,7 @@
     "add": "^2.0.6",
     "autoprefixer": "^10.4.20",
     "esbuild": "^0.25.0",
+    "exceljs": "^4.4.0",
     "pnpm": "^10.15.1",
     "postcss": "^8.4.47",
     "prettier": "^3.6.2",
@@ -96,6 +99,10 @@
     "overrides": {
       "tailwindcss>nanoid": "3.3.7"
     },
-    "onlyBuiltDependencies": ["@tailwindcss/oxide", "esbuild", "sharp"]
+    "onlyBuiltDependencies": [
+      "@tailwindcss/oxide",
+      "esbuild",
+      "sharp"
+    ]
   }
 }

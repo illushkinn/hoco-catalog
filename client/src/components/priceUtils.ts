@@ -45,6 +45,19 @@ export const formatPriceARS = (price: number): string => {
   return `$ ${price.toLocaleString('es-AR')}`;
 };
 
+const usdFormatter = new Intl.NumberFormat("es-AR", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+/** Formatea un precio en USD con formato argentino: "USD 4,50". */
+export const formatPriceUSD = (price: number): string =>
+  `USD ${usdFormatter.format(price)}`;
+
+/** Formatea un rango de precios en USD. Si from y to coinciden, muestra uno solo. */
+export const formatPriceRangeUSD = (from: number, to: number): string =>
+  from === to ? formatPriceUSD(from) : `${formatPriceUSD(from)} – ${formatPriceUSD(to)}`;
+
 /**
  * Calcula el total de un carrito
  * @param items - Array de items con cantidad y precio

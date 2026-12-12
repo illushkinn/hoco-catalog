@@ -1,240 +1,237 @@
 import { Button } from "@/components/ui/button";
-import { ShoppingCart, ChevronLeft, ChevronRight, Play } from "lucide-react";
+import { ShoppingCart, ImageOff } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
-import { formatPriceARS } from "@/components/priceUtils";
-import { lazy, Suspense, useRef, useState } from "react";
+import {
+  formatPriceRangeUSD,
+} from "@/components/priceUtils";
+import {
+  defaultVariant,
+  hasAvailableVariant,
+  type CatalogProduct,
+  type CatalogVariant,
+} from "@/lib/catalog";
+import { lazy, Suspense, useMemo, useState } from "react";
 
 const Lightbox = lazy(() => import("@/components/Lightbox"));
 
 interface ProductCardProps {
-  id: string;
-  name: string;
-  price_ars: number;
-  status: string;
-  image?: string;
-  images?: string[];
-  isVideo?: boolean;
-  poster?: string;
-  priceUSD?: number;
+  product: CatalogProduct;
+  /** Texto pequeño encima del nombre (línea de producto o categoría). */
+  eyebrow?: string;
   imageLoading?: "lazy" | "eager";
-  enableImageZoom?: boolean;
 }
 
+const variantLabel = (variant: CatalogVariant): string =>
+  variant.label ?? variant.color ?? variant.model;
+
 export default function ProductCard({
-  id,
-  name,
-  price_ars,
-  status,
-  image,
-  images,
-  isVideo = false,
-  poster,
-  priceUSD,
+  product,
+  eyebrow,
   imageLoading = "lazy",
 }: ProductCardProps) {
   const { addItem } = useCart();
-  const isAvailable = status === "Disponible";
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const initialVariant = useMemo(() => defaultVariant(product), [product]);
+  const [selectedSku, setSelectedSku] = useState(initialVariant?.sku ?? "");
 
-  const allImages = images || (image ? [image] : []);
-  const hasMultipleImages = allImages.length > 1;
+  const selectedVariant =
+    product.variants.find((variant) => variant.sku === selectedSku) ??
+    initialVariant;
+  const available = selectedVariant?.status === "available";
+  const allOutOfStock = !hasAvailableVariant(product);
 
-  const handleAddToCart = (e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    if (isAvailable) {
-      addItem({
-        id,
-        name,
-        price_ars,
-        image: allImages[0] || "",
-        thumbnail: isVideo ? poster || "/VT_45_kg_anti_espia/VT-45KG.webp" : undefined,
-      });
-    }
-  };
+  const colorOptions = useMemo(() => {
+    const colors = [
+      ...new Set(
+        product.variants
+          .map((variant) => variant.color)
+          .filter((color): color is string => Boolean(color)),
+      ),
+    ];
+    return colors;
+  }, [product.variants]);
 
-  const togglePlay = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (video.paused) {
-      void video.play();
-    } else {
-      video.pause();
-    }
-  };
+  const showColorPicker = colorOptions.length > 1;
+  const showModelPicker = !showColorPicker && product.variants.length > 1;
 
-  const nextImage = () => {
-    setCurrentImageIndex((prev) => (prev + 1) % allImages.length);
-  };
+  const handleAdd = () => {
+    if (!selectedVariant || selectedVariant.status !== "available") return;
 
-  const prevImage = () => {
-    setCurrentImageIndex((prev) => (prev - 1 + allImages.length) % allImages.length);
-  };
-
-  const openLightbox = () => {
-    if (!isVideo) {
-      setIsLightboxOpen(true);
-    }
-  };
-
-  const closeLightbox = () => {
-    setIsLightboxOpen(false);
+    const label = variantLabel(selectedVariant);
+    addItem({
+      id: selectedVariant.sku,
+      familyId: product.id,
+      name: product.name,
+      variant: label === product.name ? null : label,
+      priceUsd: selectedVariant.price,
+      image: product.image,
+    });
   };
 
   return (
     <>
       <div className="group flex flex-col items-stretch justify-start min-w-0">
-        {allImages.length > 0 && (
-          <div
-            className={`relative w-full bg-white dark:bg-black overflow-hidden rounded-[0.77em] aspect-[3/4] ${!isVideo ? "cursor-zoom-in" : ""}`}
-            onClick={openLightbox}
-            role={isVideo ? undefined : "button"}
-            tabIndex={isVideo ? undefined : 0}
-            onKeyDown={(e) => {
-              if (!isVideo && (e.key === "Enter" || e.key === " ")) {
-                e.preventDefault();
-                openLightbox();
-              }
-            }}
-            aria-label={
-              isVideo
-                ? undefined
-                : `Ampliar imagen de ${name}`
-            }
-          >
-            {isVideo ? (
-              <>
-                <video
-                  ref={videoRef}
-                  src={allImages[0]}
-                  poster={poster}
-                  className="w-full h-full object-contain"
-                  style={{ objectPosition: "center center" }}
-                  loop
-                  muted
-                  playsInline
-                  preload="none"
-                  onClick={togglePlay}
-                  onPlay={() => setIsPlaying(true)}
-                  onPause={() => setIsPlaying(false)}
-                  aria-label={`Video demostrativo de ${name}`}
-                  onError={() => {
-                    console.warn(`Failed to load video: ${allImages[0]}`);
-                  }}
+        <div
+          className={`relative w-full overflow-hidden rounded-[0.77em] aspect-[3/4] ${
+            product.image
+              ? "bg-white dark:bg-black"
+              : "bg-neutral-100 dark:bg-neutral-900"
+          }`}
+        >
+          {product.images.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => setIsLightboxOpen(true)}
+              className="absolute inset-0 h-full w-full cursor-zoom-in focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+              aria-label={`Ampliar imagen de ${product.name}`}
+            >
+              {product.image && (
+                <img
+                  src={product.image}
+                  alt={`${product.name}${product.productLine ? ` – ${product.productLine}` : ""}`}
+                  className="w-full h-full object-contain object-center transition-opacity duration-300 scale-105 contrast-[1.15] brightness-[1.08] saturate-[1.1]"
+                  loading={imageLoading}
+                  decoding="async"
+                  fetchPriority={imageLoading === "eager" ? "high" : "low"}
                 />
-                {!isPlaying && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      togglePlay();
-                    }}
-                    className="absolute inset-0 flex items-center justify-center bg-black/10"
-                    aria-label={`Reproducir video de ${name}`}
-                  >
-                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-black/70 text-white shadow-lg backdrop-blur-sm">
-                      <Play className="ml-1 h-7 w-7" fill="currentColor" />
-                    </span>
-                  </button>
-                )}
-              </>
-            ) : (
-              <img
-                src={allImages[currentImageIndex]}
-                alt={`${name}, marca HOCO`}
-                className="product-card-image w-full h-full object-contain object-center transition-opacity duration-300 scale-105 contrast-[1.15] brightness-[1.08] saturate-[1.1]"
-                loading={imageLoading}
-                decoding="async"
-                fetchPriority={imageLoading === "eager" ? "high" : "low"}
-              />
-            )}
-
-            {hasMultipleImages && !isVideo && (
-              <div className="absolute top-2 right-2 bg-black/70 text-white px-2 py-1 text-xs rounded-[0.77em]">
-                {currentImageIndex + 1}/{allImages.length}
-              </div>
-            )}
-
-            {hasMultipleImages && !isVideo && (
-              <>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    prevImage();
-                  }}
-                  className="absolute left-2 top-1/2 -translate-y-1/2 flex items-center justify-center min-h-[44px] min-w-[44px] bg-black/50 hover:bg-black/70 text-white p-2 rounded-[0.77em] opacity-0 group-hover:opacity-100 transition-opacity hidden md:flex focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-white"
-                  aria-label="Imagen anterior"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    nextImage();
-                  }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center min-h-[44px] min-w-[44px] bg-black/50 hover:bg-black/70 text-white p-2 rounded-[0.77em] opacity-0 group-hover:opacity-100 transition-opacity hidden md:flex focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-white"
-                  aria-label="Imagen siguiente"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </>
-            )}
-
-            <div className="absolute bottom-0 left-0 right-0 flex flex-col items-stretch justify-end opacity-100 transition-opacity duration-300 p-4">
-              <Button
-                onClick={handleAddToCart}
-                disabled={!isAvailable}
-                className="w-full sm:w-full min-h-[48px] gap-2 font-semibold text-base"
-                variant={isAvailable ? "default" : "outline"}
-              >
-                <ShoppingCart className="w-4 h-4" />
-                {isAvailable ? "Agregar al carrito" : "No disponible"}
-              </Button>
+              )}
+            </button>
+          ) : product.image ? (
+            <img
+              src={product.image}
+              alt={`${product.name}${product.productLine ? ` – ${product.productLine}` : ""}`}
+              className="w-full h-full object-contain object-center transition-opacity duration-300 scale-105 contrast-[1.15] brightness-[1.08] saturate-[1.1]"
+              loading={imageLoading}
+              decoding="async"
+              fetchPriority={imageLoading === "eager" ? "high" : "low"}
+            />
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-4 text-neutral-400 dark:text-neutral-600">
+              <ImageOff className="w-8 h-8" aria-hidden="true" />
+              <span className="text-xs font-medium">Sin foto</span>
             </div>
+          )}
+
+          {allOutOfStock && (
+            <span className="absolute top-2 left-2 z-10 rounded-full bg-black/75 px-2.5 py-1 text-xs font-semibold text-white">
+              Sin stock
+            </span>
+          )}
+
+          <div className="absolute bottom-0 left-0 right-0 z-10 flex flex-col items-stretch justify-end p-3">
+            <Button
+              onClick={(event) => {
+                event.stopPropagation();
+                handleAdd();
+              }}
+              disabled={!available}
+              className="w-full min-h-[44px] gap-2 font-semibold text-base"
+              variant={available ? "default" : "outline"}
+            >
+              <ShoppingCart className="w-4 h-4" />
+              {available ? "Agregar" : "Sin stock"}
+            </Button>
           </div>
-        )}
+        </div>
 
         <div className="mt-3 flex flex-col items-stretch justify-start gap-1 min-w-0">
-          <h3 className="text-xl sm:text-2xl font-medium text-black dark:text-white line-clamp-2 min-w-0">
-            {name}
+          {eyebrow && (
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400 line-clamp-1">
+              {eyebrow}
+            </p>
+          )}
+
+          <h3 className="text-base sm:text-xl font-medium text-black dark:text-white line-clamp-2 min-w-0">
+            {product.name}
           </h3>
 
-          <div className="text-lg font-bold text-black dark:text-white min-w-0">
-            {formatPriceARS(price_ars)}
-            {priceUSD && (
-              <span className="ml-2 text-xs font-normal text-gray-600 dark:text-gray-400">
-                (USD ${priceUSD.toFixed(2)})
-              </span>
-            )}
+          {showColorPicker && (
+            <div
+              className="mt-1 flex flex-wrap gap-1.5"
+              role="group"
+              aria-label={`Color de ${product.name}`}
+            >
+              {colorOptions.map((color) => {
+                const variant = product.variants.find(
+                  (item) => item.color === color,
+                );
+                const isSelected = selectedVariant?.color === color;
+                return (
+                  <button
+                    key={color}
+                    type="button"
+                    onClick={() =>
+                      variant && setSelectedSku(variant.sku)
+                    }
+                    aria-pressed={isSelected}
+                    disabled={variant?.status !== "available"}
+                    title={
+                      variant?.status === "available"
+                        ? color
+                        : `${color} (sin stock)`
+                    }
+                    className={`min-h-[36px] rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 ${
+                      isSelected
+                        ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-black"
+                        : "border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300"
+                    } disabled:cursor-not-allowed disabled:opacity-40`}
+                  >
+                    {color}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {showModelPicker && (
+            <label className="mt-1 flex flex-col gap-1 text-xs text-neutral-500 dark:text-neutral-400">
+              <span>Modelo</span>
+              <select
+                value={selectedVariant?.sku ?? ""}
+                onChange={(event) => setSelectedSku(event.target.value)}
+                className="min-h-[40px] rounded-[0.77em] border border-neutral-300 bg-white px-3 py-2 text-sm text-black dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+              >
+                {product.variants.map((variant) => (
+                  <option key={variant.sku} value={variant.sku}>
+                    {variantLabel(variant)}
+                    {variant.status === "out_of_stock" ? " (sin stock)" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
+          <div className="text-base sm:text-lg font-bold text-black dark:text-white min-w-0">
+            {formatPriceRangeUSD(product.priceFrom, product.priceTo)}
           </div>
 
-          <div className="mt-1">
-            {isAvailable ? (
-              <span className="text-xs font-normal text-emerald-600 dark:text-emerald-400">
-                Disponible
-              </span>
-            ) : (
-              <span className="text-xs font-normal text-red-600 dark:text-red-400">
-                Agotado
-              </span>
-            )}
-          </div>
+          {product.priceNote && (
+            <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+              {product.priceNote}
+            </p>
+          )}
+
+          <p
+            className={`text-xs ${
+              available
+                ? "text-emerald-600 dark:text-emerald-400"
+                : "text-red-600 dark:text-red-400"
+            }`}
+          >
+            {available ? "Disponible" : "Sin stock"}
+          </p>
         </div>
       </div>
 
-      {isLightboxOpen && !isVideo && (
+      {isLightboxOpen && product.images.length > 0 && (
         <Suspense fallback={null}>
           <Lightbox
-            images={allImages.map((src) => ({
+            images={product.images.map((src) => ({
               src,
-              alt: `${name}, marca HOCO`,
+              alt: `${product.name}${product.productLine ? ` – ${product.productLine}` : ""}`,
             }))}
-            initialIndex={currentImageIndex}
-            onClose={closeLightbox}
+            initialIndex={0}
+            onClose={() => setIsLightboxOpen(false)}
           />
         </Suspense>
       )}

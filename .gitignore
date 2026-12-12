@@ -59,3 +59,6 @@ coverage/
 data/source/
 *.xlsx
 *.Zone.Identifier
+
+# Catálogo público generado por scripts/build-catalog-public.ts
+client/public/catalog/

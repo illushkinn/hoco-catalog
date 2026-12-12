@@ -15,10 +15,6 @@ const IMG_FUNDAS = (name: string) => {
 };
 const VIDEO_VT = (name: string) => `/VT_45_kg_anti_espia/${name}?v=${CACHE_VERSION}&t=${BUILD_TIMESTAMP}`;
 
-/** Packaging opcional en bolsa de cristal (upsell Fundas Neopren) */
-export const PACKAGING_CRYSTAL_ARS = 4000;
-export const PACKAGING_CRYSTAL_IMAGE = `/Fundas Neopren/packaging-bolsa-cristal.webp?v=${CACHE_VERSION}&t=${BUILD_TIMESTAMP}`;
-
 // Tipos de productos
 interface Product {
   id: string;
