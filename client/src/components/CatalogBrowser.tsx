@@ -12,6 +12,7 @@ import {
   type CatalogIndex,
 } from "@/lib/catalog";
 import { searchProducts, type SearchResult } from "@/lib/search";
+import { track } from "@/lib/telemetry";
 
 const PAGE_SIZE = 48;
 const SEARCH_DEBOUNCE_MS = 250;
@@ -62,6 +63,14 @@ export default function CatalogBrowser({
   );
 
   // Al cargar el índice o cambiar de grupo, elegir la categoría con más productos.
+  // Grupo inicial: el primero del índice (Fundas) para que el catálogo
+  // cargue sin interacción previa.
+  useEffect(() => {
+    if (index && !groupSlug) {
+      setGroupSlug(index.groups[0]?.slug ?? null);
+    }
+  }, [index, groupSlug]);
+
   useEffect(() => {
     if (!index || !groupSlug) return;
     const group = index.groups.find((item) => item.slug === groupSlug);
@@ -105,6 +114,16 @@ export default function CatalogBrowser({
   }, [categorySlug]);
 
   useEffect(() => {
+    if (!category) return;
+    track("catalog_view", {
+      group: category.group,
+      category: category.slug,
+      name: category.name,
+      count: category.products.length,
+    });
+  }, [category]);
+
+  useEffect(() => {
     const query = searchTerm.trim();
     if (query.length < 2) {
       setSearchResult(null);
@@ -120,7 +139,15 @@ export default function CatalogBrowser({
     const timer = window.setTimeout(async () => {
       try {
         const products = await loadSearchIndex();
-        if (!cancelled) setSearchResult(searchProducts(products, query));
+        if (!cancelled) {
+          const result = searchProducts(products, query);
+          setSearchResult(result);
+          if (result.total === 0) {
+            track("search_zero", { query, results: 0 });
+          } else {
+            track("search", { query, results: result.total });
+          }
+        }
       } catch (error: unknown) {
         if (!cancelled) {
           setSearchError(

@@ -9,12 +9,13 @@
  *
  * El Excel del proveedor nunca se publica: solo se versiona el JSON normalizado.
  */
-import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const SOURCE = "data/generated/catalog.json";
 const OUTPUT = "client/public/catalog";
 const PUBLIC_DIR = "client/public";
+const OPT_DIR = "client/public/products-opt";
 
 type VariantStatus = "available" | "out_of_stock";
 
@@ -210,7 +211,13 @@ function assertGroups(source: SourceCatalog): void {
   }
 }
 
-function toProduct(family: SourceFamily) {
+function toProduct(
+  family: SourceFamily,
+  fallbackImage: string | null,
+  rewriteImage: (url: string | null | undefined) => string | null,
+) {
+  const ownImages = family.images.slice(0, 4);
+  const ownImage = rewriteImage(family.image ?? ownImages[0] ?? null);
   return {
     id: family.id,
     slug: family.slug,
@@ -222,8 +229,10 @@ function toProduct(family: SourceFamily) {
     priceTo: family.price_to_usd,
     priceNote: family.price_note,
     status: family.status,
-    image: family.image,
-    images: family.images.slice(0, 4),
+    image: ownImage,
+    images: ownImages.map((image) => rewriteImage(image) ?? image),
+    // Foto de la categoría cuando el producto no tiene foto propia.
+    fallbackImage: ownImage ? null : rewriteImage(fallbackImage),
     variants: family.variants.map((variant) => ({
       sku: variant.sku,
       model: variant.model,
@@ -251,6 +260,8 @@ async function main(): Promise<void> {
 
   await rm(OUTPUT, { recursive: true, force: true });
   await mkdir(path.join(OUTPUT, "categories"), { recursive: true });
+  await rm(OPT_DIR, { recursive: true, force: true });
+  await mkdir(OPT_DIR, { recursive: true });
 
   const familiesByCategory = new Map<string, SourceFamily[]>();
   for (const family of source.families) {
@@ -260,11 +271,50 @@ async function main(): Promise<void> {
   }
 
   const missingImages = new Set<string>();
-  const allImagePaths = new Set<string>();
+  const sourceImagePaths = new Set<string>();
   for (const family of source.families) {
     for (const image of [family.image, ...family.images]) {
-      if (image) allImagePaths.add(image);
+      if (image) sourceImagePaths.add(image);
     }
+  }
+  for (const category of source.categories) {
+    for (const image of category.images) sourceImagePaths.add(image);
+  }
+
+  // Optimiza las imágenes a webp (máx. 900px) y remapea las URLs.
+  const optimizedUrls = new Map<string, string>();
+  let optimizedCount = 0;
+  let optimizedSavedBytes = 0;
+  try {
+    const { default: sharp } = await import("sharp");
+    for (const url of sourceImagePaths) {
+      const filePath = path.join(PUBLIC_DIR, url);
+      const baseName = path.basename(url).replace(/\.[^.]+$/, "");
+      const optUrl = `/products-opt/${baseName}.webp`;
+      const optPath = path.join(OPT_DIR, `${baseName}.webp`);
+      try {
+        const before = await stat(filePath);
+        await sharp(filePath)
+          .resize({ width: 900, withoutEnlargement: true })
+          .webp({ quality: 82 })
+          .toFile(optPath);
+        const after = await stat(optPath);
+        optimizedUrls.set(url, optUrl);
+        optimizedCount += 1;
+        optimizedSavedBytes += Math.max(0, before.size - after.size);
+      } catch {
+        missingImages.add(url);
+      }
+    }
+  } catch {
+    console.warn("sharp no disponible: se sirven las imágenes originales.");
+  }
+  const rewriteImage = (url: string | null | undefined): string | null =>
+    url ? (optimizedUrls.get(url) ?? url) : null;
+
+  const categoryFallback = new Map<string, string | null>();
+  for (const category of source.categories) {
+    categoryFallback.set(category.name, category.images[0] ?? null);
   }
 
   const indexGroups = GROUPS.map((group) => {
@@ -278,7 +328,7 @@ async function main(): Promise<void> {
         familyCount: category.family_count,
         variantCount: category.variant_count,
         imageCount: category.image_count,
-        image: category.images[0] ?? null,
+        image: rewriteImage(category.images[0] ?? null),
         priceNotes: category.price_notes,
       }));
 
@@ -309,12 +359,9 @@ async function main(): Promise<void> {
     if (!group) continue;
 
     const families = familiesByCategory.get(category.name) ?? [];
-    const products = families.map(toProduct);
-    for (const product of products) {
-      for (const image of [product.image, ...product.images]) {
-        if (image) allImagePaths.add(image);
-      }
-    }
+    const products = families.map((family) =>
+      toProduct(family, categoryFallback.get(category.name) ?? null, rewriteImage),
+    );
 
     categoryBytes += await writeJson(`categories/${category.slug}.json`, {
       slug: category.slug,
@@ -340,7 +387,11 @@ async function main(): Promise<void> {
       p: family.price_from_usd,
       q: family.price_to_usd,
       t: family.status,
-      im: family.image,
+      im: rewriteImage(family.image ?? family.images[0] ?? null),
+      fb:
+        family.image || family.images.length > 0
+          ? null
+          : rewriteImage(categoryFallback.get(family.category) ?? null),
       pn: family.price_note,
       v: family.variants.map((variant) => [
         variant.sku,
@@ -356,7 +407,7 @@ async function main(): Promise<void> {
     products: searchProducts,
   });
 
-  for (const image of allImagePaths) {
+  for (const image of sourceImagePaths) {
     try {
       await access(path.join(PUBLIC_DIR, image));
     } catch {
@@ -378,6 +429,9 @@ async function main(): Promise<void> {
   console.log(`  categorías: ${mb(categoryBytes)}`);
   console.log(`  search-index.json: ${mb(searchBytes)}`);
   console.log(`  Total: ${mb(totalBytes)}`);
+  console.log(
+    `  Imágenes optimizadas (webp): ${optimizedCount} (${mb(optimizedSavedBytes)} menos)`,
+  );
 
   if (missingImages.size > 0) {
     console.warn(`⚠ Imágenes faltantes: ${missingImages.size}`);

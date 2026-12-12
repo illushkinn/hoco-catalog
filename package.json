@@ -11,6 +11,8 @@
     "data:import": "tsx scripts/import-supplier.ts",
     "catalog:build": "tsx scripts/build-catalog-public.ts",
     "db:seed": "tsx scripts/seed-hoco.ts",
+    "insights": "tsx scripts/insights.ts",
+    "crm:bridge": "tsx scripts/bridge-odoo.ts",
     "format": "prettier --write ."
   },
   "dependencies": {

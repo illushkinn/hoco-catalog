@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { ArrowUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WHATSAPP_FIRST_CONTACT_URL } from "@/lib/whatsapp";
+import { track } from "@/lib/telemetry";
 
 /**
  * Botones flotantes: WhatsApp y Volver Arriba
@@ -27,6 +28,7 @@ export default function FloatingActions() {
       {/* Botón WhatsApp con logo oficial */}
       <a
         href={WHATSAPP_FIRST_CONTACT_URL}
+        onClick={() => track("whatsapp_float_click")}
         target="_blank"
         rel="noopener noreferrer"
         className="halo-whatsapp bg-[#25D366] hover:bg-[#20BA5A] text-white rounded-full min-h-[48px] min-w-[48px] transition-all hover:scale-110 flex items-center justify-center focus-visible:ring-2 focus-visible:ring-offset-2"

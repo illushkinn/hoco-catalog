@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
 import { formatPriceUSD } from "@/components/priceUtils";
 import { buildOrderMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
+import { track } from "@/lib/telemetry";
 
 /**
  * Carrito flotante con vista previa y pedido por WhatsApp.
@@ -24,6 +25,12 @@ export default function FloatingCart() {
 
   const handleWhatsAppOrder = () => {
     if (items.length === 0) return;
+    track("cart_whatsapp_click", {
+      items: items.length,
+      units: itemCount,
+      totalUsd: total,
+      skus: items.map((item) => item.id),
+    });
     const message = buildOrderMessage(items, total);
     window.open(buildWhatsAppUrl(message), "_blank", "noopener,noreferrer");
   };

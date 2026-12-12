@@ -1,16 +1,15 @@
 import { Button } from "@/components/ui/button";
 import { ShoppingCart, ImageOff } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
-import {
-  formatPriceRangeUSD,
-} from "@/components/priceUtils";
+import { formatPriceRangeUSD } from "@/components/priceUtils";
 import {
   defaultVariant,
   hasAvailableVariant,
   type CatalogProduct,
   type CatalogVariant,
 } from "@/lib/catalog";
-import { lazy, Suspense, useMemo, useState } from "react";
+import { track } from "@/lib/telemetry";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 
 const Lightbox = lazy(() => import("@/components/Lightbox"));
 
@@ -31,14 +30,35 @@ export default function ProductCard({
 }: ProductCardProps) {
   const { addItem } = useCart();
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
   const initialVariant = useMemo(() => defaultVariant(product), [product]);
   const [selectedSku, setSelectedSku] = useState(initialVariant?.sku ?? "");
+
+  useEffect(() => {
+    setImgFailed(false);
+    setSelectedSku(initialVariant?.sku ?? "");
+  }, [product.id, initialVariant]);
 
   const selectedVariant =
     product.variants.find((variant) => variant.sku === selectedSku) ??
     initialVariant;
   const available = selectedVariant?.status === "available";
   const allOutOfStock = !hasAvailableVariant(product);
+
+  // Cadena de imagen: propia → fallback de categoría (ilustrativa) → placeholder.
+  const realImages =
+    product.images.length > 0
+      ? product.images
+      : product.image
+        ? [product.image]
+        : [];
+  const displayImage =
+    product.image ?? product.images[0] ?? product.fallbackImage ?? null;
+  const isFallbackImage =
+    !product.image &&
+    product.images.length === 0 &&
+    !!product.fallbackImage;
+  const showImage = !!displayImage && !imgFailed;
 
   const colorOptions = useMemo(() => {
     const colors = [
@@ -64,47 +84,52 @@ export default function ProductCard({
       name: product.name,
       variant: label === product.name ? null : label,
       priceUsd: selectedVariant.price,
-      image: product.image,
+      image: displayImage,
+    });
+    track("add_to_cart", {
+      familyId: product.id,
+      sku: selectedVariant.sku,
+      name: product.name,
+      color: selectedVariant.color,
+      priceUsd: selectedVariant.price,
     });
   };
+
+  const img = (
+    <img
+      src={displayImage ?? undefined}
+      alt={`${product.name}${product.productLine ? ` – ${product.productLine}` : ""}`}
+      className="w-full h-full object-contain object-center transition-opacity duration-300 scale-105 contrast-[1.15] brightness-[1.08] saturate-[1.1]"
+      loading={imageLoading}
+      decoding="async"
+      fetchPriority={imageLoading === "eager" ? "high" : "low"}
+      onError={() => setImgFailed(true)}
+    />
+  );
 
   return (
     <>
       <div className="group flex flex-col items-stretch justify-start min-w-0">
         <div
           className={`relative w-full overflow-hidden rounded-[0.77em] aspect-[3/4] ${
-            product.image
+            showImage
               ? "bg-white dark:bg-black"
               : "bg-neutral-100 dark:bg-neutral-900"
           }`}
         >
-          {product.images.length > 0 ? (
-            <button
-              type="button"
-              onClick={() => setIsLightboxOpen(true)}
-              className="absolute inset-0 h-full w-full cursor-zoom-in focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
-              aria-label={`Ampliar imagen de ${product.name}`}
-            >
-              {product.image && (
-                <img
-                  src={product.image}
-                  alt={`${product.name}${product.productLine ? ` – ${product.productLine}` : ""}`}
-                  className="w-full h-full object-contain object-center transition-opacity duration-300 scale-105 contrast-[1.15] brightness-[1.08] saturate-[1.1]"
-                  loading={imageLoading}
-                  decoding="async"
-                  fetchPriority={imageLoading === "eager" ? "high" : "low"}
-                />
-              )}
-            </button>
-          ) : product.image ? (
-            <img
-              src={product.image}
-              alt={`${product.name}${product.productLine ? ` – ${product.productLine}` : ""}`}
-              className="w-full h-full object-contain object-center transition-opacity duration-300 scale-105 contrast-[1.15] brightness-[1.08] saturate-[1.1]"
-              loading={imageLoading}
-              decoding="async"
-              fetchPriority={imageLoading === "eager" ? "high" : "low"}
-            />
+          {showImage ? (
+            realImages.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => setIsLightboxOpen(true)}
+                className="absolute inset-0 h-full w-full cursor-zoom-in focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+                aria-label={`Ampliar imagen de ${product.name}`}
+              >
+                {img}
+              </button>
+            ) : (
+              img
+            )
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-4 text-neutral-400 dark:text-neutral-600">
               <ImageOff className="w-8 h-8" aria-hidden="true" />
@@ -115,6 +140,12 @@ export default function ProductCard({
           {allOutOfStock && (
             <span className="absolute top-2 left-2 z-10 rounded-full bg-black/75 px-2.5 py-1 text-xs font-semibold text-white">
               Sin stock
+            </span>
+          )}
+
+          {isFallbackImage && showImage && (
+            <span className="absolute top-2 right-2 z-10 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-medium text-white">
+              Foto ilustrativa
             </span>
           )}
 
@@ -160,9 +191,7 @@ export default function ProductCard({
                   <button
                     key={color}
                     type="button"
-                    onClick={() =>
-                      variant && setSelectedSku(variant.sku)
-                    }
+                    onClick={() => variant && setSelectedSku(variant.sku)}
                     aria-pressed={isSelected}
                     disabled={variant?.status !== "available"}
                     title={
@@ -223,10 +252,10 @@ export default function ProductCard({
         </div>
       </div>
 
-      {isLightboxOpen && product.images.length > 0 && (
+      {isLightboxOpen && realImages.length > 0 && (
         <Suspense fallback={null}>
           <Lightbox
-            images={product.images.map((src) => ({
+            images={realImages.map((src) => ({
               src,
               alt: `${product.name}${product.productLine ? ` – ${product.productLine}` : ""}`,
             }))}

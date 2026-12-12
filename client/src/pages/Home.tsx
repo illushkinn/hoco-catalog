@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import CatalogBrowser from "@/components/CatalogBrowser";
 import FloatingCart from "@/components/FloatingCart";
 import FloatingActions from "@/components/FloatingActions";
 import HamburgerMenu from "@/components/HamburgerMenu";
+import { track } from "@/lib/telemetry";
 
 /**
  * Página principal del catálogo mayorista
@@ -24,6 +25,10 @@ export default function Home() {
   const { scrollY } = useScroll();
   const heroY = useTransform(scrollY, [0, 500], [0, 80]);
   const heroOpacity = useTransform(scrollY, [0, 400], [1, 0]);
+
+  useEffect(() => {
+    track("page_view", { referrer: document.referrer || null });
+  }, []);
 
   return (
     <div className="flex flex-col min-h-screen bg-white dark:bg-black">

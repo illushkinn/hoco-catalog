@@ -30,6 +30,9 @@ export interface CatalogProduct {
   status: VariantStatus;
   image: string | null;
   images: string[];
+  /** Foto de la categoría cuando el producto no tiene foto propia. */
+  fallbackImage?: string | null;
+  imageIsFallback?: boolean;
   variants: CatalogVariant[];
 }
 
@@ -99,6 +102,7 @@ interface RawSearchProduct {
   q: number;
   t: VariantStatus;
   im: string | null;
+  fb: string | null;
   pn: string | null;
   v: RawSearchVariant[];
 }
@@ -164,6 +168,8 @@ export function decodeSearchProduct(raw: RawSearchProduct): SearchProduct {
     status: raw.t,
     image: raw.im,
     images: raw.im ? [raw.im] : [],
+    fallbackImage: raw.fb ?? null,
+    imageIsFallback: !raw.im && !!raw.fb,
     variants,
     categorySlug: raw.c,
     categoryName: raw.cn,
