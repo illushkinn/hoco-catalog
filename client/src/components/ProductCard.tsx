@@ -113,7 +113,7 @@ export default function ProductCard({
     <img
       src={displayImage ?? undefined}
       alt={`${product.name}${product.productLine ? ` – ${product.productLine}` : ""}`}
-      className="w-full h-full object-contain object-center transition-opacity duration-300 scale-105 contrast-[1.15] brightness-[1.08] saturate-[1.1]"
+      className="w-full h-full object-contain object-center transition-opacity duration-300"
       loading={imageLoading}
       decoding="async"
       fetchPriority={imageLoading === "eager" ? "high" : "low"}

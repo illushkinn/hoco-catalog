@@ -129,7 +129,7 @@ export default function Home() {
                 hidden: { opacity: 0, y: 20 },
                 visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.25, 0.1, 0.25, 1] } },
               }}
-              className="flex flex-row flex-wrap items-center gap-5 sm:gap-7 mt-auto pt-6 sm:mt-10 sm:pt-0"
+              className="flex flex-row flex-wrap items-center gap-5 sm:gap-7 mt-8 sm:mt-10"
             >
               <div className="flex items-center gap-2 text-sm sm:text-base text-neutral-600 dark:text-neutral-400">
                 <span className="text-amber-600 dark:text-amber-400 text-base sm:text-lg" aria-hidden="true">✓</span>
@@ -143,6 +143,25 @@ export default function Home() {
                 <span className="text-amber-600 dark:text-amber-400 text-base sm:text-lg" aria-hidden="true">✓</span>
                 Envíos a todo el país
               </div>
+            </motion.div>
+
+            {/* Escaparate HOCO */}
+            <motion.div
+              variants={{
+                hidden: { opacity: 0, y: 20 },
+                visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.25, 0.1, 0.25, 1] } },
+              }}
+              className="mt-10 flex justify-end md:mt-12"
+            >
+              <img
+                src="/escaparate.webp"
+                alt="Escaparate de accesorios HOCO"
+                width={1080}
+                height={1278}
+                className="h-auto w-40 object-contain sm:w-52 md:w-64"
+                loading="eager"
+                decoding="async"
+              />
             </motion.div>
           </motion.div>
         </div>
@@ -167,7 +186,7 @@ export default function Home() {
         />
 
         <div className="container py-6 sm:py-8 pr-20 sm:pr-24">
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
+          <div>
             <div className="min-w-0">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 text-left items-start">
                 {/* Contacto */}
@@ -227,19 +246,6 @@ export default function Home() {
                   Defensa del Consumidor · 0800-666-1518
                 </p>
               </div>
-            </div>
-
-            {/* Escaparate a la derecha, chico */}
-            <div className="flex justify-end">
-              <img
-                src="/escaparate.webp"
-                alt="Escaparate de accesorios HOCO"
-                width={1080}
-                height={1278}
-                className="h-auto w-40 object-contain sm:w-48 md:w-56"
-                loading="lazy"
-                decoding="async"
-              />
             </div>
           </div>
         </div>

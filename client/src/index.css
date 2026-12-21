@@ -518,30 +518,106 @@
      Halo animations — botones flotantes
      ============================================ */
 
-  /* WhatsApp — halo verde pulsante */
-  @keyframes halo-pulse {
-    0%, 100% {
-      box-shadow:
-        0 0 0 8px rgba(37, 211, 102, 0.15),
-        0 8px 24px rgba(37, 211, 102, 0.35);
-    }
-    50% {
-      box-shadow:
-        0 0 0 14px rgba(37, 211, 102, 0.05),
-        0 8px 32px rgba(37, 211, 102, 0.2);
+  /* WhatsApp FAB — patrón de firma (mismo lenguaje que TBC):
+     verde oficial, entrada con spring, anillo de pulso y retirada
+     cuando el footer está a la vista. */
+
+  @keyframes wa-float-in {
+    to {
+      transform: scale(1);
     }
   }
 
-  .halo-whatsapp {
+  @keyframes wa-ring {
+    0% {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    100% {
+      transform: scale(1.5);
+      opacity: 0;
+    }
+  }
+
+  .wa-fab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #25d366;
+    color: #fff;
+    transform: scale(0.8);
     box-shadow:
-      0 0 0 8px rgba(37, 211, 102, 0.15),
-      0 0 0 16px rgba(37, 211, 102, 0.05),
-      0 8px 24px rgba(37, 211, 102, 0.35);
+      0 4px 12px rgba(37, 211, 102, 0.3),
+      0 2px 6px rgba(0, 0, 0, 0.2);
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 0.3s ease,
+      background 0.3s ease;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .halo-whatsapp {
-      animation: halo-pulse 2.5s ease-in-out infinite;
+    .wa-fab {
+      animation: wa-float-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards 1.2s;
+    }
+  }
+
+  @media (hover: hover) {
+    .wa-fab:not(.is-hidden):hover {
+      transform: scale(1.1);
+      background: #20ba55;
+      box-shadow:
+        0 6px 20px rgba(37, 211, 102, 0.4),
+        0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+  }
+
+  .wa-fab:active {
+    transform: scale(0.95);
+  }
+
+  .wa-fab.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+  }
+
+  .wa-fab::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 2px solid rgba(37, 211, 102, 0.7);
+    opacity: 0;
+    pointer-events: none;
+    animation: wa-ring 2s ease-out infinite 2s;
+  }
+
+  @media (max-width: 768px) {
+    .wa-fab {
+      width: 52px;
+      height: 52px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wa-fab {
+      animation: none;
+      opacity: 1;
+      transform: scale(1);
+      transition: none;
+    }
+    .wa-fab.is-hidden {
+      transition: none;
+    }
+    .wa-fab::after {
+      animation: none;
+      opacity: 0;
     }
   }
 

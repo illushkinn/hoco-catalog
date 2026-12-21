@@ -42,6 +42,9 @@ export default function HamburgerMenu({
   setSearchTerm,
 }: HamburgerMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
+  // Montaje y visibilidad separados para animar también la salida.
+  const [isMounted, setIsMounted] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const { getItemCount } = useCart();
   const itemCount = getItemCount();
@@ -79,15 +82,44 @@ export default function HamburgerMenu({
     if (theme !== desired) toggleTheme?.();
   };
 
-  // Bloquear el scroll del body mientras el menú está abierto.
+  // Despliegue animado: entra montado invisible y se desliza al frame
+  // siguiente; al cerrar se desmonta recién cuando termina la salida.
+  // Doble rAF: garantiza que el estado inicial (-100%) se pinte antes
+  // de transicionar a 0, si no el browser colapsa ambos en un frame.
   useEffect(() => {
-    if (!isOpen) return;
+    if (isOpen) {
+      setIsMounted(true);
+      let secondFrame = 0;
+      const firstFrame = window.requestAnimationFrame(() => {
+        secondFrame = window.requestAnimationFrame(() => setIsVisible(true));
+      });
+      return () => {
+        window.cancelAnimationFrame(firstFrame);
+        window.cancelAnimationFrame(secondFrame);
+      };
+    }
+    setIsVisible(false);
+    const timeout = window.setTimeout(() => setIsMounted(false), 300);
+    return () => window.clearTimeout(timeout);
+  }, [isOpen]);
+
+  // Bloquear el scroll del body mientras el menú está abierto.
+  // Se compensa el ancho de la scrollbar para que el header no se corra.
+  useEffect(() => {
+    if (!isMounted) return;
     const previousOverflow = document.body.style.overflow;
+    const previousPadding = document.body.style.paddingRight;
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
     return () => {
       document.body.style.overflow = previousOverflow;
+      document.body.style.paddingRight = previousPadding;
     };
-  }, [isOpen]);
+  }, [isMounted]);
 
   // Foco inicial, Escape y trampa de Tab dentro del panel.
   useEffect(() => {
@@ -137,24 +169,26 @@ export default function HamburgerMenu({
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(true)}
-        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-neutral-900/80 p-1.5 ring-1 ring-black/10 backdrop-blur-md focus-visible:ring-2 focus-visible:ring-offset-2 dark:ring-white/20"
+        className="flex h-12 w-12 items-center justify-center rounded-full bg-neutral-900/80 ring-1 ring-black/10 backdrop-blur-md focus-visible:ring-2 focus-visible:ring-offset-2 dark:ring-white/20"
         aria-label="Abrir menú de navegación"
         aria-expanded={isOpen}
         aria-haspopup="dialog"
         aria-controls={PANEL_ID}
       >
-        <span className="px-2 text-xs font-semibold tracking-[0.2em] text-white">
+        <span className="text-[11px] font-semibold tracking-[0.12em] text-white">
           MENU
         </span>
       </button>
 
-      {isOpen &&
+      {isMounted &&
         createPortal(
           <>
             <div
               aria-hidden="true"
-              className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-md"
               onClick={() => closeMenu()}
+              className={`fixed inset-0 z-[100] bg-black/50 backdrop-blur-md transition-opacity duration-200 motion-reduce:transition-none ${
+                isVisible ? "opacity-100" : "opacity-0"
+              }`}
             />
 
             <div
@@ -163,11 +197,13 @@ export default function HamburgerMenu({
               role="dialog"
               aria-modal="true"
               aria-label="Menú de navegación"
-              className="fixed inset-y-0 left-0 z-[100] flex w-[min(24rem,92vw)] flex-col overflow-hidden border-r border-black/10 bg-white/70 text-neutral-900 shadow-[0_8px_32px_rgba(0,0,0,0.18)] backdrop-blur-xl dark:border-white/10 dark:bg-zinc-950/70 dark:text-white dark:shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
+              className={`fixed inset-y-0 left-0 z-[100] flex w-full flex-col overflow-hidden border-r border-black/10 bg-white/70 text-neutral-900 shadow-[0_8px_32px_rgba(0,0,0,0.18)] backdrop-blur-xl transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none sm:w-[min(24rem,92vw)] dark:border-white/10 dark:bg-zinc-950/70 dark:text-white dark:shadow-[0_8px_32px_rgba(0,0,0,0.5)] ${
+                isVisible ? "translate-x-0" : "-translate-x-full"
+              }`}
               onClick={(event) => event.stopPropagation()}
             >
               {/* Header */}
-              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-black/10 px-5 py-4 dark:border-white/10">
+              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-black/10 py-1.5 pr-4 pl-5 dark:border-white/10">
                 <div className="min-w-0">
                   <h2 className="text-xl leading-tight font-semibold">Menú</h2>
                   <p className="text-xs text-neutral-500 dark:text-white/60">
@@ -178,7 +214,7 @@ export default function HamburgerMenu({
                   ref={closeRef}
                   type="button"
                   onClick={() => closeMenu()}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/5 ring-1 ring-black/10 transition hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 dark:bg-white/10 dark:ring-white/15 dark:hover:bg-white/15 dark:focus-visible:ring-white"
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-black/5 ring-1 ring-black/10 transition hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 dark:bg-white/10 dark:ring-white/15 dark:hover:bg-white/15 dark:focus-visible:ring-white"
                   aria-label="Cerrar menú"
                 >
                   <X className="h-5 w-5" />

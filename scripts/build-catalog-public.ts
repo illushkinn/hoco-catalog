@@ -296,7 +296,7 @@ async function main(): Promise<void> {
         const before = await stat(filePath);
         await sharp(filePath)
           .resize({ width: 900, withoutEnlargement: true })
-          .webp({ quality: 82 })
+          .webp({ quality: 88 })
           .toFile(optPath);
         const after = await stat(optPath);
         optimizedUrls.set(url, optUrl);
