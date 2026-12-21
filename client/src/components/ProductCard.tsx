@@ -123,7 +123,7 @@ export default function ProductCard({
 
   return (
     <>
-      <div className="group flex flex-col items-stretch justify-start min-w-0">
+      <div className="group flex min-w-0 flex-col items-stretch justify-start [contain-intrinsic-size:auto_360px] [content-visibility:auto]">
         <div
           className={`relative w-full overflow-hidden rounded-[0.77em] aspect-[3/4] ${
             showImage
@@ -213,10 +213,10 @@ export default function ProductCard({
                         ? color
                         : `${color} (sin stock)`
                     }
-                    className={`min-h-[36px] rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 ${
+                    className={`min-h-[36px] rounded-[0.5em] px-3 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 ${
                       isSelected
-                        ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-black"
-                        : "border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300"
+                        ? "bg-neutral-900 text-white dark:bg-white dark:text-black"
+                        : "bg-white text-neutral-700 hover:bg-black/5 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-white/10"
                     } disabled:cursor-not-allowed disabled:opacity-40`}
                   >
                     {color}
@@ -232,7 +232,7 @@ export default function ProductCard({
               <select
                 value={selectedVariant?.sku ?? ""}
                 onChange={(event) => setSelectedSku(event.target.value)}
-                className="min-h-[40px] rounded-[0.77em] border border-neutral-300 bg-white px-3 py-2 text-sm text-black dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+                className="min-h-[40px] rounded-[0.77em] bg-white/85 px-3 py-2 text-sm text-neutral-900 ring-1 ring-black/10 dark:bg-neutral-950/60 dark:text-white dark:ring-white/15"
               >
                 {product.variants.map((variant) => (
                   <option key={variant.sku} value={variant.sku}>

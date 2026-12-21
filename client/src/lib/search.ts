@@ -13,7 +13,6 @@ export interface SearchResult {
 export function searchProducts(
   products: SearchProduct[],
   query: string,
-  limit = 60,
 ): SearchResult {
   const tokens = normalizeText(query).split(" ").filter(Boolean);
   if (tokens.length === 0) return { results: [], total: 0 };
@@ -48,7 +47,7 @@ export function searchProducts(
   );
 
   return {
-    results: scored.slice(0, limit).map((entry) => entry.product),
+    results: scored.map((entry) => entry.product),
     total: scored.length,
   };
 }

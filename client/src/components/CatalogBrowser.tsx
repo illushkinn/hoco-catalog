@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import {
   loadCatalogCategory,
   loadCatalogIndex,
   loadSearchIndex,
+  normalizeText,
   type CatalogCategory,
   type CatalogIndex,
 } from "@/lib/catalog";
@@ -15,7 +16,10 @@ import { searchProducts, type SearchResult } from "@/lib/search";
 import { track } from "@/lib/telemetry";
 
 const PAGE_SIZE = 48;
+const SEARCH_PAGE_SIZE = 60;
 const SEARCH_DEBOUNCE_MS = 250;
+
+type SortMode = "default" | "name" | "price-asc" | "price-desc";
 
 interface CatalogBrowserProps {
   searchTerm: string;
@@ -34,6 +38,11 @@ export default function CatalogBrowser({
   const [categoryLoading, setCategoryLoading] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [availableOnly, setAvailableOnly] = useState(false);
+  const [sortBy, setSortBy] = useState<SortMode>("default");
+  const [searchVisible, setSearchVisible] = useState(SEARCH_PAGE_SIZE);
+  const [modelFilter, setModelFilter] = useState("");
+
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   const [searchResult, setSearchResult] = useState<SearchResult | null>(null);
   const [searchLoading, setSearchLoading] = useState(false);
@@ -135,6 +144,7 @@ export default function CatalogBrowser({
     let cancelled = false;
     setSearchLoading(true);
     setSearchError(null);
+    setSearchVisible(SEARCH_PAGE_SIZE);
 
     const timer = window.setTimeout(async () => {
       try {
@@ -167,15 +177,68 @@ export default function CatalogBrowser({
     };
   }, [searchTerm]);
 
+  // Modelos distintos de la categoría actual para el datalist del filtro.
+  const modelOptions = useMemo(() => {
+    if (!category) return [];
+    const models = new Set<string>();
+    for (const product of category.products) {
+      for (const variant of product.variants) {
+        if (variant.model) models.add(variant.model.trim());
+      }
+    }
+    return [...models].sort(
+      new Intl.Collator("es", { numeric: true, sensitivity: "base" }).compare,
+    );
+  }, [category]);
+
+  const modelQuery = normalizeText(modelFilter.trim());
+
   const filteredProducts = useMemo(() => {
     if (!category) return [];
-    return availableOnly
+    let list = availableOnly
       ? category.products.filter(hasAvailableVariant)
       : category.products;
-  }, [category, availableOnly]);
+    if (modelQuery) {
+      list = list.filter((product) =>
+        product.variants.some((variant) =>
+          normalizeText(variant.model ?? "").includes(modelQuery),
+        ),
+      );
+    }
+    if (sortBy === "default") return list;
+    const sorted = [...list];
+    if (sortBy === "name") {
+      sorted.sort((a, b) => a.name.localeCompare(b.name, "es"));
+    } else if (sortBy === "price-asc") {
+      sorted.sort((a, b) => a.priceFrom - b.priceFrom);
+    } else if (sortBy === "price-desc") {
+      sorted.sort((a, b) => b.priceFrom - a.priceFrom);
+    }
+    return sorted;
+  }, [category, availableOnly, sortBy, modelQuery]);
 
   const visibleProducts = filteredProducts.slice(0, visibleCount);
   const isSearching = searchTerm.trim().length >= 2;
+
+  // Carga automática: cuando el sentinel queda cerca del viewport,
+  // se despliegan las siguientes PAGE_SIZE productos.
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const node = sentinelRef.current;
+    if (!node) return;
+    if (visibleCount >= filteredProducts.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisibleCount((count) => count + PAGE_SIZE);
+        }
+      },
+      { rootMargin: "600px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [visibleCount, filteredProducts.length]);
 
   return (
     <section id="catalogo" className="mb-8 sm:mb-12">
@@ -203,7 +266,7 @@ export default function CatalogBrowser({
               placeholder="Buscá por modelo, ej. iPhone 16"
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
-              className="pl-12 pr-12 py-5 bg-gray-50 dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 focus:bg-white dark:focus:bg-black focus:ring-0 focus:border-neutral-900 dark:focus:border-white transition-all text-base font-medium text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500"
+              className="h-12 rounded-[0.77em] border-0 bg-white/85 pr-12 pl-11 text-base font-medium text-neutral-900 shadow-none ring-1 ring-black/10 placeholder:text-neutral-400 focus:bg-white focus-visible:ring-2 focus-visible:ring-neutral-900 dark:bg-neutral-950/60 dark:text-white dark:ring-white/15 dark:placeholder:text-white/40 dark:focus:bg-neutral-950 dark:focus-visible:ring-white"
             />
             {searchTerm && (
               <button
@@ -266,20 +329,33 @@ export default function CatalogBrowser({
           ) : searchResult && searchResult.results.length > 0 ? (
             <>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-                {searchResult.results.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    eyebrow={`${product.groupName} · ${product.categoryName}`}
-                  />
-                ))}
+                {searchResult.results
+                  .slice(0, searchVisible)
+                  .map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      eyebrow={`${product.groupName} · ${product.categoryName}`}
+                    />
+                  ))}
               </div>
-              {searchResult.total > searchResult.results.length && (
-                <p className="mt-4 text-center text-sm text-neutral-500 dark:text-neutral-400">
-                  Mostrando {searchResult.results.length} de{" "}
-                  {searchResult.total.toLocaleString("es-AR")}. Afinate la
-                  búsqueda para ver más.
-                </p>
+              {searchResult.total > searchVisible && (
+                <div className="mt-4 flex flex-col items-center gap-2">
+                  <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                    Mostrando {searchVisible.toLocaleString("es-AR")} de{" "}
+                    {searchResult.total.toLocaleString("es-AR")}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() =>
+                      setSearchVisible((count) => count + SEARCH_PAGE_SIZE)
+                    }
+                    className="min-h-[48px] rounded-[0.77em] bg-white/85 px-4 font-semibold text-neutral-900 ring-1 ring-black/10 transition hover:bg-black/5 dark:bg-neutral-950/60 dark:text-white dark:ring-white/15 dark:hover:bg-white/10"
+                  >
+                    Ver más resultados
+                  </Button>
+                </div>
               )}
             </>
           ) : (
@@ -309,10 +385,10 @@ export default function CatalogBrowser({
                   type="button"
                   onClick={() => setGroupSlug(group.slug)}
                   aria-pressed={isSelected}
-                  className={`min-h-[44px] shrink-0 rounded-full border-2 px-4 py-2 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 ${
+                  className={`min-h-[44px] shrink-0 rounded-[0.5em] px-4 py-2 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 ${
                     isSelected
-                      ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-black"
-                      : "border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300"
+                      ? "bg-neutral-900 text-white dark:bg-white dark:text-black"
+                      : "bg-white text-neutral-700 hover:bg-black/5 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-white/10"
                   }`}
                 >
                   {group.name}
@@ -337,10 +413,10 @@ export default function CatalogBrowser({
                   type="button"
                   onClick={() => setCategorySlug(item.slug)}
                   aria-pressed={isSelected}
-                  className={`min-h-[40px] shrink-0 rounded-full border px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 ${
+                  className={`min-h-[40px] shrink-0 rounded-[0.5em] px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 ${
                     isSelected
-                      ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-black"
-                      : "border-neutral-300 bg-white text-neutral-600 hover:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300"
+                      ? "bg-neutral-900 text-white dark:bg-white dark:text-black"
+                      : "bg-white text-neutral-600 hover:bg-black/5 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-white/10"
                   }`}
                 >
                   {item.name}
@@ -370,15 +446,93 @@ export default function CatalogBrowser({
               )}
             </div>
 
-            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="flex items-center">
+                <span className="sr-only">Ordenar productos</span>
+                <select
+                  value={sortBy}
+                  onChange={(event) => {
+                    setSortBy(event.target.value as SortMode);
+                    setVisibleCount(PAGE_SIZE);
+                  }}
+                  className="min-h-[44px] rounded-[0.77em] bg-white/85 px-3 text-sm font-medium text-neutral-900 ring-1 ring-black/10 dark:bg-neutral-950/60 dark:text-white dark:ring-white/15"
+                >
+                  <option value="default">Destacados</option>
+                  <option value="name">Nombre A-Z</option>
+                  <option value="price-asc">Precio: menor a mayor</option>
+                  <option value="price-desc">Precio: mayor a menor</option>
+                </select>
+              </label>
+
+              <div
+                role="group"
+                aria-label="Solo disponibles"
+                className="grid grid-cols-2 gap-1 rounded-[0.77em] bg-neutral-900 p-1 dark:bg-white"
+              >
+                <button
+                  type="button"
+                  aria-pressed={availableOnly}
+                  onClick={() => setAvailableOnly(true)}
+                  className={`inline-flex min-h-[44px] items-center justify-center rounded-[0.5em] px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                    availableOnly
+                      ? "bg-white text-black shadow dark:bg-black dark:text-white"
+                      : "text-white/70 hover:text-white dark:text-black/60 dark:hover:text-black"
+                  }`}
+                >
+                  Solo disponibles
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={!availableOnly}
+                  onClick={() => setAvailableOnly(false)}
+                  className={`inline-flex min-h-[44px] items-center justify-center rounded-[0.5em] px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                    !availableOnly
+                      ? "bg-white text-black shadow dark:bg-black dark:text-white"
+                      : "text-white/70 hover:text-white dark:text-black/60 dark:hover:text-black"
+                  }`}
+                >
+                  Todos
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <label className="relative w-full sm:max-w-xs">
+              <span className="sr-only">Filtrar por modelo</span>
               <input
-                type="checkbox"
-                checked={availableOnly}
-                onChange={(event) => setAvailableOnly(event.target.checked)}
-                className="h-4 w-4 accent-neutral-900"
+                type="search"
+                list="model-options"
+                value={modelFilter}
+                onChange={(event) => {
+                  setModelFilter(event.target.value);
+                  setVisibleCount(PAGE_SIZE);
+                }}
+                placeholder="Filtrar por modelo, ej. iPhone 16"
+                className="h-11 w-full rounded-[0.77em] bg-white/85 px-3 pr-10 text-sm font-medium text-neutral-900 ring-1 ring-black/10 placeholder:text-neutral-400 dark:bg-neutral-950/60 dark:text-white dark:ring-white/15 dark:placeholder:text-white/40"
               />
-              Solo disponibles
+              <datalist id="model-options">
+                {modelOptions.map((model) => (
+                  <option key={model} value={model} />
+                ))}
+              </datalist>
+              {modelFilter && (
+                <button
+                  type="button"
+                  onClick={() => setModelFilter("")}
+                  aria-label="Limpiar filtro de modelo"
+                  className="absolute top-1/2 right-1 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-neutral-500 transition hover:text-black dark:text-white/60 dark:hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
             </label>
+            {modelFilter && (
+              <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                {filteredProducts.length.toLocaleString("es-AR")} modelos
+                coincidentes
+              </span>
+            )}
           </div>
 
           {categoryLoading ? (
@@ -401,23 +555,41 @@ export default function CatalogBrowser({
                   Mostrando {visibleProducts.length.toLocaleString("es-AR")} de{" "}
                   {filteredProducts.length.toLocaleString("es-AR")}
                 </p>
-                {visibleCount < filteredProducts.length && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
-                    className="min-h-[48px] border-black text-black dark:border-white dark:text-white"
-                  >
-                    Cargar más
-                  </Button>
-                )}
+                {visibleCount < filteredProducts.length &&
+                  (typeof IntersectionObserver === "undefined" ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+                      className="min-h-[48px] rounded-[0.77em] bg-white/85 px-4 font-semibold text-neutral-900 ring-1 ring-black/10 transition hover:bg-black/5 dark:bg-neutral-950/60 dark:text-white dark:ring-white/15 dark:hover:bg-white/10"
+                    >
+                      Cargar más
+                    </Button>
+                  ) : (
+                    <div
+                      ref={sentinelRef}
+                      aria-hidden="true"
+                      className="h-10 w-full"
+                    />
+                  ))}
               </div>
             </>
           ) : (
             <div className="flex flex-col items-center justify-center py-10 text-center">
               <p className="text-lg text-neutral-600 dark:text-neutral-300">
-                No hay productos disponibles en esta categoría.
+                No hay productos que coincidan con los filtros.
               </p>
+              {modelFilter && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-3"
+                  onClick={() => setModelFilter("")}
+                >
+                  Quitar filtro de modelo
+                </Button>
+              )}
               {availableOnly && (
                 <Button
                   type="button"
