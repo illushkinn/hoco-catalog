@@ -228,7 +228,7 @@ export default function CatalogBrowser({
     <section id="catalogo" className="mb-8 sm:mb-12">
       <div className="mb-5 sm:mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h2 className="text-2xl sm:text-3xl font-semibold text-black dark:text-white">
+          <h2 className="pt-1 pb-2 text-2xl sm:text-3xl font-semibold text-black dark:text-white">
             Catálogo mayorista
           </h2>
           {index && (
@@ -414,7 +414,7 @@ export default function CatalogBrowser({
 
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
-              <h3 className="text-xl sm:text-2xl font-semibold text-black dark:text-white">
+              <h3 className="pt-1 pb-2 text-xl sm:text-2xl font-semibold text-black dark:text-white">
                 {category?.name ?? selectedGroup.categories.find((item) => item.slug === categorySlug)?.name}
               </h3>
               {category && (
