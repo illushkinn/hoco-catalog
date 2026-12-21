@@ -122,16 +122,6 @@ export default function Home() {
             </h1>
 
             {/* Description */}
-            <motion.p
-              variants={{
-                hidden: { opacity: 0, y: 30, filter: "blur(6px)" },
-                visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.8, ease: [0.25, 0.1, 0.25, 1] } },
-              }}
-              className="text-base sm:text-lg md:text-xl text-neutral-500 dark:text-neutral-400 max-w-lg mt-6 sm:mt-8 leading-relaxed"
-            >
-              Fundas, vidrios templados, mallas y accesorios para celulares y
-              tablets. Precios mayoristas en USD y envíos a todo el país.
-            </motion.p>
 
             {/* Features — justo debajo del texto */}
             <motion.div
@@ -176,78 +166,81 @@ export default function Home() {
           aria-hidden
         />
 
-        {/* Hero image moved to footer — sin border-radius, ancho controlado */}
-        <div className="w-full flex justify-center px-6 md:px-16 py-4">
-          <img
-            src="/escaparate.webp"
-            alt="Escaparate de accesorios HOCO"
-            width={1080}
-            height={1278}
-            className="w-full max-w-4xl h-auto object-contain"
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
-
         <div className="container py-6 sm:py-8 pr-20 sm:pr-24">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 text-left items-start justify-items-stretch">
-            
-            {/* Contacto */}
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
             <div className="min-w-0">
-              <h3 className="font-semibold text-xl sm:text-2xl mb-3 text-black dark:text-white">
-                Contacto
-              </h3>
-              <div className="flex flex-col items-start justify-start gap-2 text-base">
-                <p className="text-black dark:text-white">
-                  Tel: <a href="tel:+5491124063009" className="hover:text-amber-600 transition-colors font-medium">+54 9 11 2406 3009</a>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 text-left items-start">
+                {/* Contacto */}
+                <div className="min-w-0">
+                  <h3 className="font-semibold text-xl sm:text-2xl mb-3 text-black dark:text-white">
+                    Contacto
+                  </h3>
+                  <div className="flex flex-col items-start justify-start gap-2 text-base">
+                    <p className="text-black dark:text-white">
+                      Tel: <a href="tel:+5491124063009" className="hover:text-amber-600 transition-colors font-medium">+54 9 11 2406 3009</a>
+                    </p>
+                    <p className="text-black dark:text-white">
+                      Argentina
+                    </p>
+                  </div>
+                </div>
+
+                {/* Métodos de Pago */}
+                <div className="min-w-0">
+                  <h3 className="font-semibold text-xl sm:text-2xl mb-3 text-black dark:text-white">
+                    Métodos de Pago
+                  </h3>
+                  <div className="flex flex-col items-start justify-start gap-2 text-base text-black dark:text-white">
+                    <p>Efectivo</p>
+                    <p>Mercado Pago</p>
+                  </div>
+                </div>
+
+                {/* Entrega */}
+                <div className="min-w-0">
+                  <h3 className="font-semibold text-xl sm:text-2xl mb-3 text-black dark:text-white">
+                    Opciones de Entrega
+                  </h3>
+                  <div className="flex flex-col items-start justify-start gap-2 text-base text-black dark:text-white">
+                    <p>Envío a Domicilio</p>
+                    <p>Envío a Todo el País</p>
+                    <p className="text-xs mt-3 text-gray-600 dark:text-white">Consultar costos de envío</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Copyright e información legal */}
+              <div className="mt-6 pt-4 border-t border-gray-100 dark:border-gray-900 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+                <p className="text-xs text-gray-600 dark:text-gray-400">
+                  © 2026 Cargadores Hoco EAC
                 </p>
-                <p className="text-black dark:text-white">
+                <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
                   Argentina
                 </p>
+                <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                  CUIT: 20-19025451-9
+                </p>
+                <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                  Envíos a todo el país
+                </p>
+                <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                  Defensa del Consumidor · 0800-666-1518
+                </p>
               </div>
             </div>
 
-            {/* Métodos de Pago */}
-            <div className="min-w-0">
-              <h3 className="font-semibold text-xl sm:text-2xl mb-3 text-black dark:text-white">
-                Métodos de Pago
-              </h3>
-              <div className="flex flex-col items-start justify-start gap-2 text-base text-black dark:text-white">
-                <p>Efectivo</p>
-                <p>Mercado Pago</p>
-              </div>
+            {/* Escaparate a la derecha, chico */}
+            <div className="flex justify-end">
+              <img
+                src="/escaparate.webp"
+                alt="Escaparate de accesorios HOCO"
+                width={1080}
+                height={1278}
+                className="h-auto w-40 object-contain sm:w-48 md:w-56"
+                loading="lazy"
+                decoding="async"
+              />
             </div>
-
-            {/* Entrega */}
-            <div className="min-w-0">
-              <h3 className="font-semibold text-xl sm:text-2xl mb-3 text-black dark:text-white">
-                Opciones de Entrega
-              </h3>
-              <div className="flex flex-col items-start justify-start gap-2 text-base text-black dark:text-white">
-                <p>Envío a Domicilio</p>
-                <p>Envío a Todo el País</p>
-                <p className="text-xs mt-3 text-gray-600 dark:text-white">Consultar costos de envío</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Copyright e información legal */}
-          <div className="mt-6 pt-4 border-t border-gray-100 dark:border-gray-900 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-            <p className="text-xs text-gray-600 dark:text-gray-400">
-              © 2026 Cargadores Hoco EAC
-            </p>
-            <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-              Argentina
-            </p>
-            <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-              CUIT: 20-19025451-9
-            </p>
-            <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-              Envíos a todo el país
-            </p>
-            <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-              Defensa del Consumidor · 0800-666-1518
-            </p>
           </div>
         </div>
       </footer>

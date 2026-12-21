@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import {
   ChevronRight,
   LayoutGrid,
-  Menu,
   MessageCircle,
   Moon,
   Search,
@@ -144,7 +143,9 @@ export default function HamburgerMenu({
         aria-haspopup="dialog"
         aria-controls={PANEL_ID}
       >
-        <Menu className="h-6 w-6 text-white" />
+        <span className="px-2 text-xs font-semibold tracking-[0.2em] text-white">
+          MENU
+        </span>
       </button>
 
       {isOpen &&

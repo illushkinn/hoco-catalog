@@ -4,22 +4,20 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import ProductCard from "@/components/ProductCard";
 import {
-  hasAvailableVariant,
   loadCatalogCategory,
   loadCatalogIndex,
   loadSearchIndex,
-  normalizeText,
+  productTypeLabel,
   type CatalogCategory,
   type CatalogIndex,
 } from "@/lib/catalog";
 import { searchProducts, type SearchResult } from "@/lib/search";
+import { applyCatalogFilters, type SortMode } from "@/lib/catalogFilters";
 import { track } from "@/lib/telemetry";
 
 const PAGE_SIZE = 48;
 const SEARCH_PAGE_SIZE = 60;
 const SEARCH_DEBOUNCE_MS = 250;
-
-type SortMode = "default" | "name" | "price-asc" | "price-desc";
 
 interface CatalogBrowserProps {
   searchTerm: string;
@@ -191,31 +189,17 @@ export default function CatalogBrowser({
     );
   }, [category]);
 
-  const modelQuery = normalizeText(modelFilter.trim());
-
-  const filteredProducts = useMemo(() => {
-    if (!category) return [];
-    let list = availableOnly
-      ? category.products.filter(hasAvailableVariant)
-      : category.products;
-    if (modelQuery) {
-      list = list.filter((product) =>
-        product.variants.some((variant) =>
-          normalizeText(variant.model ?? "").includes(modelQuery),
-        ),
-      );
-    }
-    if (sortBy === "default") return list;
-    const sorted = [...list];
-    if (sortBy === "name") {
-      sorted.sort((a, b) => a.name.localeCompare(b.name, "es"));
-    } else if (sortBy === "price-asc") {
-      sorted.sort((a, b) => a.priceFrom - b.priceFrom);
-    } else if (sortBy === "price-desc") {
-      sorted.sort((a, b) => b.priceFrom - a.priceFrom);
-    }
-    return sorted;
-  }, [category, availableOnly, sortBy, modelQuery]);
+  const filteredProducts = useMemo(
+    () =>
+      category
+        ? applyCatalogFilters(category.products, {
+            availableOnly,
+            modelQuery: modelFilter,
+            sortBy,
+          })
+        : [],
+    [category, availableOnly, modelFilter, sortBy],
+  );
 
   const visibleProducts = filteredProducts.slice(0, visibleCount);
   const isSearching = searchTerm.trim().length >= 2;
@@ -335,7 +319,7 @@ export default function CatalogBrowser({
                     <ProductCard
                       key={product.id}
                       product={product}
-                      eyebrow={`${product.groupName} · ${product.categoryName}`}
+                      eyebrow={`${productTypeLabel(product.groupSlug) ?? product.groupName} · ${product.categoryName}`}
                     />
                   ))}
               </div>
@@ -544,7 +528,14 @@ export default function CatalogBrowser({
                   <ProductCard
                     key={product.id}
                     product={product}
-                    eyebrow={product.productLine ?? category.name}
+                    eyebrow={
+                      [
+                        productTypeLabel(selectedGroup.slug),
+                        product.productLine ?? category.name,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ") || undefined
+                    }
                     imageLoading={index < 4 ? "eager" : "lazy"}
                   />
                 ))}

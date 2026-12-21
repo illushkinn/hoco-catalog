@@ -207,6 +207,19 @@ export async function loadSearchIndex(): Promise<SearchProduct[]> {
 export const hasAvailableVariant = (product: CatalogProduct): boolean =>
   product.variants.some((variant) => variant.status === "available");
 
+const GROUP_TYPE_LABELS: Record<string, string> = {
+  fundas: "Funda",
+  vidrios: "Vidrio templado",
+  tablets: "Tablet",
+  cargadores: "Cargador",
+  mallas: "Malla",
+  magsafe: "MagSafe",
+};
+
+/** Etiqueta singular del tipo de producto a partir del slug del grupo. */
+export const productTypeLabel = (groupSlug?: string | null): string | null =>
+  groupSlug ? (GROUP_TYPE_LABELS[groupSlug] ?? null) : null;
+
 export const defaultVariant = (product: CatalogProduct): CatalogVariant | null =>
   product.variants.find((variant) => variant.status === "available") ??
   product.variants[0] ??

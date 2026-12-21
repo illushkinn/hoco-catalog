@@ -170,7 +170,11 @@ export default function ProductCard({
                 handleAdd();
               }}
               disabled={!available}
-              className="w-full min-h-[44px] gap-2 font-semibold text-base"
+              className={`w-full min-h-[44px] gap-2 rounded-[0.77em] font-semibold text-base ${
+                available
+                  ? "ring-1 ring-black/10 dark:bg-white dark:text-black dark:ring-black/20 dark:hover:bg-neutral-200"
+                  : ""
+              }`}
               variant={available ? "default" : "outline"}
             >
               <ShoppingCart className="w-4 h-4" />

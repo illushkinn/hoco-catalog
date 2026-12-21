@@ -133,6 +133,3 @@ export function countBy(
 
 export const asString = (value: unknown): string =>
   typeof value === "string" ? value : "";
-
-export const asNumber = (value: unknown): number =>
-  typeof value === "number" && Number.isFinite(value) ? value : 0;
