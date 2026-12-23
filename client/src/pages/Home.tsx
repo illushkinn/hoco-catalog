@@ -61,7 +61,7 @@ export default function Home() {
 
       {/* Hero Section — Editorial Tech */}
       <motion.section
-        className="relative w-full min-h-screen flex flex-col bg-white dark:bg-black overflow-hidden"
+        className="relative w-full min-h-[calc(100svh-60px)] flex flex-col bg-white dark:bg-black overflow-hidden"
         style={{ y: heroY, opacity: heroOpacity }}
       >
         {/* Subtle background grain */}
@@ -69,7 +69,7 @@ export default function Home() {
 
         <div className="container px-6 md:px-16 pt-7 md:pt-8 flex-1 flex flex-col">
           <motion.div
-            className="max-w-5xl flex-1 flex flex-col md:block"
+            className="flex-1 flex flex-col pb-8 md:grid md:grid-cols-2 md:items-end md:gap-x-12 md:pb-12"
             initial="hidden"
             animate="visible"
             variants={{
@@ -79,19 +79,8 @@ export default function Home() {
               },
             }}
           >
-            {/* Eyebrow */}
-            <motion.p
-              variants={{
-                hidden: { opacity: 0, y: 20, filter: "blur(6px)" },
-                visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.8, ease: [0.25, 0.1, 0.25, 1] } },
-              }}
-              className="text-xs sm:text-sm font-semibold tracking-[0.25em] uppercase text-neutral-400 dark:text-neutral-500 mb-6 sm:mb-8"
-            >
-              Hoco · Catálogo mayorista
-            </motion.p>
-
             {/* Main heading — oversized, editorial */}
-            <h1 className="text-[clamp(2.8rem,14vw,7rem)] font-bold text-black dark:text-white leading-[0.82] tracking-[-0.06em] -ml-[0.04em]">
+            <h1 className="text-[clamp(2.8rem,14vw,7rem)] font-bold text-black dark:text-white leading-[0.82] tracking-[-0.06em] -ml-[0.04em] md:col-start-1 md:row-start-1">
               <motion.span
                 variants={{
                   hidden: { opacity: 0, y: 60, filter: "blur(12px)" },
@@ -129,7 +118,7 @@ export default function Home() {
                 hidden: { opacity: 0, y: 20 },
                 visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.25, 0.1, 0.25, 1] } },
               }}
-              className="flex flex-row flex-wrap items-center gap-5 sm:gap-7 mt-8 sm:mt-10"
+              className="flex flex-row flex-wrap items-center gap-5 sm:gap-7 mt-8 sm:mt-10 md:col-start-1 md:row-start-2"
             >
               <div className="flex items-center gap-2 text-sm sm:text-base text-neutral-600 dark:text-neutral-400">
                 <span className="text-amber-600 dark:text-amber-400 text-base sm:text-lg" aria-hidden="true">✓</span>
@@ -151,14 +140,14 @@ export default function Home() {
                 hidden: { opacity: 0, y: 20 },
                 visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.25, 0.1, 0.25, 1] } },
               }}
-              className="mt-10 flex justify-end md:mt-12"
+              className="mt-10 flex justify-end md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:justify-center md:self-end"
             >
               <img
                 src="/escaparate.webp"
                 alt="Escaparate de accesorios HOCO"
                 width={1080}
                 height={1278}
-                className="h-auto w-40 object-contain sm:w-52 md:w-64"
+                className="h-auto w-1/2 object-contain md:max-h-[calc(100vh-10rem)] md:w-full"
                 loading="eager"
                 decoding="async"
               />

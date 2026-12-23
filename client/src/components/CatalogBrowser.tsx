@@ -10,6 +10,7 @@ import {
   productTypeLabel,
   type CatalogCategory,
   type CatalogIndex,
+  type SearchProduct,
 } from "@/lib/catalog";
 import { searchProducts, type SearchResult } from "@/lib/search";
 import { applyCatalogFilters, type SortMode } from "@/lib/catalogFilters";
@@ -18,6 +19,8 @@ import { track } from "@/lib/telemetry";
 const PAGE_SIZE = 48;
 const SEARCH_PAGE_SIZE = 60;
 const SEARCH_DEBOUNCE_MS = 250;
+/** Chip "Todo": vistas mezcladas de todos los grupos sobre el search-index. */
+const ALL_GROUP = "__all__";
 
 interface CatalogBrowserProps {
   searchTerm: string;
@@ -39,6 +42,7 @@ export default function CatalogBrowser({
   const [sortBy, setSortBy] = useState<SortMode>("default");
   const [searchVisible, setSearchVisible] = useState(SEARCH_PAGE_SIZE);
   const [modelFilter, setModelFilter] = useState("");
+  const [allProducts, setAllProducts] = useState<SearchProduct[] | null>(null);
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
@@ -80,6 +84,10 @@ export default function CatalogBrowser({
 
   useEffect(() => {
     if (!index || !groupSlug) return;
+    if (groupSlug === ALL_GROUP) {
+      setCategorySlug(null);
+      return;
+    }
     const group = index.groups.find((item) => item.slug === groupSlug);
     if (!group) return;
     const defaultCategory = [...group.categories].sort(
@@ -87,6 +95,35 @@ export default function CatalogBrowser({
     )[0];
     setCategorySlug(defaultCategory?.slug ?? null);
   }, [index, groupSlug]);
+
+  // Vista "Todo": el search-index ya trae los 2.324 productos de todos
+  // los grupos (0,94 MB) y sirve para filtrar/ordenar/paginar igual.
+  useEffect(() => {
+    if (groupSlug !== ALL_GROUP || allProducts) return;
+    let cancelled = false;
+    setCategoryLoading(true);
+    loadSearchIndex()
+      .then((data) => {
+        if (cancelled) return;
+        setAllProducts(data);
+        setVisibleCount(PAGE_SIZE);
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setIndexError(
+            error instanceof Error
+              ? error.message
+              : "Error al cargar todo el catálogo",
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setCategoryLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [groupSlug, allProducts]);
 
   useEffect(() => {
     if (!categorySlug) {
@@ -175,11 +212,17 @@ export default function CatalogBrowser({
     };
   }, [searchTerm]);
 
-  // Modelos distintos de la categoría actual para el datalist del filtro.
+  // Fuente activa: una categoría o, en la vista "Todo", el search-index completo.
+  const catalogSource = useMemo(
+    () => (groupSlug === ALL_GROUP ? allProducts : category?.products ?? null),
+    [groupSlug, allProducts, category],
+  );
+
+  // Modelos distintos de la fuente actual para el datalist del filtro.
   const modelOptions = useMemo(() => {
-    if (!category) return [];
+    if (!catalogSource) return [];
     const models = new Set<string>();
-    for (const product of category.products) {
+    for (const product of catalogSource) {
       for (const variant of product.variants) {
         if (variant.model) models.add(variant.model.trim());
       }
@@ -187,18 +230,18 @@ export default function CatalogBrowser({
     return [...models].sort(
       new Intl.Collator("es", { numeric: true, sensitivity: "base" }).compare,
     );
-  }, [category]);
+  }, [catalogSource]);
 
   const filteredProducts = useMemo(
     () =>
-      category
-        ? applyCatalogFilters(category.products, {
+      catalogSource
+        ? applyCatalogFilters(catalogSource, {
             availableOnly,
             modelQuery: modelFilter,
             sortBy,
           })
         : [],
-    [category, availableOnly, modelFilter, sortBy],
+    [catalogSource, availableOnly, modelFilter, sortBy],
   );
 
   const visibleProducts = filteredProducts.slice(0, visibleCount);
@@ -354,15 +397,30 @@ export default function CatalogBrowser({
             </div>
           )}
         </div>
-      ) : index && selectedGroup ? (
+      ) : index && (selectedGroup || groupSlug === ALL_GROUP) ? (
         <div>
           <div
             className="mb-3 flex gap-2 overflow-x-auto pb-2 [&::-webkit-scrollbar]:hidden"
             role="group"
             aria-label="Grupos de productos"
           >
+            <button
+              type="button"
+              onClick={() => setGroupSlug(ALL_GROUP)}
+              aria-pressed={groupSlug === ALL_GROUP}
+              className={`min-h-[44px] shrink-0 rounded-[0.5em] px-4 py-2 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 ${
+                groupSlug === ALL_GROUP
+                  ? "bg-neutral-900 text-white dark:bg-white dark:text-black"
+                  : "bg-white text-neutral-700 hover:bg-black/5 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-white/10"
+              }`}
+            >
+              Todo
+              <span className="ml-2 text-xs font-normal opacity-70">
+                {index.familyCount.toLocaleString("es-AR")}
+              </span>
+            </button>
             {index.groups.map((group) => {
-              const isSelected = group.slug === selectedGroup.slug;
+              const isSelected = group.slug === selectedGroup?.slug;
               return (
                 <button
                   key={group.slug}
@@ -384,43 +442,50 @@ export default function CatalogBrowser({
             })}
           </div>
 
-          <div
-            className="mb-5 flex gap-2 overflow-x-auto pb-2 [&::-webkit-scrollbar]:hidden"
-            role="group"
-            aria-label={`Categorías de ${selectedGroup.name}`}
-          >
-            {selectedGroup.categories.map((item) => {
-              const isSelected = item.slug === categorySlug;
-              return (
-                <button
-                  key={item.slug}
-                  type="button"
-                  onClick={() => setCategorySlug(item.slug)}
-                  aria-pressed={isSelected}
-                  className={`min-h-[40px] shrink-0 rounded-[0.5em] px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 ${
-                    isSelected
-                      ? "bg-neutral-900 text-white dark:bg-white dark:text-black"
-                      : "bg-white text-neutral-600 hover:bg-black/5 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-white/10"
-                  }`}
-                >
-                  {item.name}
-                  <span className="ml-1.5 text-[11px] opacity-60">
-                    {item.familyCount}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          {selectedGroup && (
+            <div
+              className="mb-5 flex gap-2 overflow-x-auto pb-2 [&::-webkit-scrollbar]:hidden"
+              role="group"
+              aria-label={`Categorías de ${selectedGroup.name}`}
+            >
+              {selectedGroup.categories.map((item) => {
+                const isSelected = item.slug === categorySlug;
+                return (
+                  <button
+                    key={item.slug}
+                    type="button"
+                    onClick={() => setCategorySlug(item.slug)}
+                    aria-pressed={isSelected}
+                    className={`min-h-[40px] shrink-0 rounded-[0.5em] px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 ${
+                      isSelected
+                        ? "bg-neutral-900 text-white dark:bg-white dark:text-black"
+                        : "bg-white text-neutral-600 hover:bg-black/5 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-white/10"
+                    }`}
+                  >
+                    {item.name}
+                    <span className="ml-1.5 text-[11px] opacity-60">
+                      {item.familyCount}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <h3 className="pt-1 pb-2 text-xl sm:text-2xl font-semibold text-black dark:text-white">
-                {category?.name ?? selectedGroup.categories.find((item) => item.slug === categorySlug)?.name}
+                {groupSlug === ALL_GROUP
+                  ? "Todo el catálogo"
+                  : category?.name ??
+                    selectedGroup?.categories.find(
+                      (item) => item.slug === categorySlug,
+                    )?.name}
               </h3>
-              {category && (
+              {(category || groupSlug === ALL_GROUP) && (
                 <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
                   {filteredProducts.length.toLocaleString("es-AR")} productos
-                  {category.priceNotes.length > 0 && (
+                  {category && category.priceNotes.length > 0 && (
                     <>
                       {" · "}
                       {category.priceNotes.join(" · ")}
@@ -521,7 +586,7 @@ export default function CatalogBrowser({
 
           {categoryLoading ? (
             <ProductSkeleton />
-          ) : category && filteredProducts.length > 0 ? (
+          ) : filteredProducts.length > 0 ? (
             <>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
                 {visibleProducts.map((product, index) => (
@@ -529,12 +594,21 @@ export default function CatalogBrowser({
                     key={product.id}
                     product={product}
                     eyebrow={
-                      [
-                        productTypeLabel(selectedGroup.slug),
-                        product.productLine ?? category.name,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ") || undefined
+                      groupSlug === ALL_GROUP
+                        ? [
+                            productTypeLabel(
+                              (product as SearchProduct).groupSlug,
+                            ),
+                            (product as SearchProduct).categoryName,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ") || undefined
+                        : [
+                            productTypeLabel(selectedGroup?.slug),
+                            product.productLine ?? category?.name,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ") || undefined
                     }
                     imageLoading={index < 4 ? "eager" : "lazy"}
                   />
