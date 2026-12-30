@@ -1,6 +1,7 @@
-# 📱 Hoco Catalog
+# 📱 Stock para tu Negocio — Catálogo Mayorista Hoco
 
-Catálogo web para venta mayorista de accesorios HOCO en Argentina.
+Catálogo web para venta mayorista de accesorios HOCO para teléfonos y smartphones.
+Stock para tu Negocio — Capital Federal, Buenos Aires.
 
 ## 🚀 Quick Start
 

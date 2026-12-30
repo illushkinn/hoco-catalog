@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { DollarSign, Package, Truck, Phone, Mail, CreditCard, MessageCircle } from "lucide-react";
+import { DollarSign, Package, Truck, MessageCircle } from "lucide-react";
 import { WHATSAPP_FIRST_CONTACT_URL } from "@/lib/whatsapp";
+import { Logo, LogoText } from "@/components/Logo";
 import CatalogBrowser from "@/components/CatalogBrowser";
 import FloatingCart from "@/components/FloatingCart";
 import FloatingActions from "@/components/FloatingActions";
@@ -52,7 +53,11 @@ export default function Home() {
           aria-label="Navegación principal"
           className="container py-1.5 sm:py-2"
         >
-          <div className="flex flex-row items-center justify-end gap-0 min-w-0">
+          <div className="flex flex-row items-center justify-between gap-4 min-w-0">
+            <div className="flex items-center gap-2">
+              <Logo width={28} height={28} />
+              <LogoText />
+            </div>
             <HamburgerMenu
               searchTerm={searchTerm}
               setSearchTerm={setSearchTerm}
@@ -69,9 +74,9 @@ export default function Home() {
         {/* Subtle background grain */}
         <div className="absolute inset-0 pointer-events-none opacity-[0.03] dark:opacity-[0.06] bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJmIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjc0IiBudW1PY3RhdmVzPSIzIiAvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbHRlcj0idXJsKCNmKSIgb3BhY2l0eT0iMCIgLz48L3N2Zz4=')]" />
 
-        <div className="container px-6 md:px-16 pt-7 md:pt-8 flex-1 flex flex-col">
+        <div className="container px-6 md:px-16 pt-7 md:pt-8 flex-1 flex flex-col items-center justify-center text-center md:text-left md:items-start md:justify-start">
           <motion.div
-            className="flex-1 flex flex-col pb-8 md:grid md:grid-cols-2 md:items-end md:gap-x-12 md:pb-12"
+            className="flex-1 flex flex-col items-center justify-center pb-8 md:grid md:grid-cols-2 md:items-end md:gap-x-12 md:pb-12 md:text-left"
             initial="hidden"
             animate="visible"
             variants={{
@@ -206,19 +211,128 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Footer */}
+      {/* Footer — moderno, sin glass (respeta regla del AGENTS.md) */}
       <footer
         role="contentinfo"
-        className="relative bg-white dark:bg-black mt-8 sm:mt-12 border-t border-gray-200/90 dark:border-gray-800/90 shadow-[0_-6px_20px_rgba(0,0,0,0.05)] dark:shadow-[0_-6px_24px_rgba(0,0,0,0.45)]"
+        className="relative bg-white dark:bg-black mt-8 sm:mt-12 border-t border-neutral-200/50 dark:border-white/10"
       >
         <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gray-300/60 to-transparent dark:via-gray-600/50"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-neutral-300/50 to-transparent dark:via-white/10"
           aria-hidden
         />
 
-        {/* CTA de WhatsApp destacado */}
-        <div className="container px-6 sm:px-16">
-          <div className="flex items-center justify-center py-8 sm:py-10">
+        <div className="container px-6 sm:px-16 py-12 sm:py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 sm:gap-16">
+            {/* Brand */}
+            <div className="lg:col-span-1">
+              <div className="flex items-center gap-3 mb-8">
+                <Logo width={34} height={34} className="text-green-600 dark:text-green-400" />
+                <LogoText />
+              </div>
+              <p className="text-sm text-neutral-600 dark:text-neutral-400 max-w-xs leading-relaxed">
+                Accesorios premium para smartphones y tiendas de servicios técnicos. Capital Federal, Buenos Aires.
+              </p>
+            </div>
+
+            {/* Enlaces */}
+            <div className="grid grid-cols-2 gap-6 sm:gap-8 lg:col-span-2">
+              <div>
+                <h3 className="font-semibold text-sm uppercase tracking-[0.15em] text-neutral-500 dark:text-neutral-400 mb-6">
+                  Catálogo
+                </h3>
+                <ul className="space-y-3">
+                  <li>
+                    <a
+                      href="#catalogo"
+                      className="text-sm text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors"
+                    >
+                      Ver productos
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="#catalogo"
+                      className="text-sm text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors"
+                    >
+                      Buscar por modelo
+                    </a>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h3 className="font-semibold text-sm uppercase tracking-[0.15em] text-neutral-500 dark:text-neutral-400 mb-6">
+                  Empresa
+                </h3>
+                <ul className="space-y-3">
+                  <li>
+                    <a
+                      href="#"
+                      className="text-sm text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors"
+                    >
+                      Quiénes somos
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="#"
+                      className="text-sm text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors"
+                    >
+                      Términos y condiciones
+                    </a>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h3 className="font-semibold text-sm uppercase tracking-[0.15em] text-neutral-500 dark:text-neutral-400 mb-6">
+                  Contacto
+                </h3>
+                <ul className="space-y-3">
+                  <li>
+                    <a
+                      href="tel:+5491124063009"
+                      className="text-sm text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors"
+                    >
+                      +54 9 11 2406 3009
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="mailto:thinktank.png@gmail.com"
+                      className="text-sm text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors"
+                    >
+                      thinktank.png@gmail.com
+                    </a>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h3 className="font-semibold text-sm uppercase tracking-[0.15em] text-neutral-500 dark:text-neutral-400 mb-6">
+                  Envíos
+                </h3>
+                <ul className="space-y-3">
+                  <li>
+                    <a
+                      href="#"
+                      className="text-sm text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors"
+                    >
+                      Envíos a todo el país
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="#"
+                      className="text-sm text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors"
+                    >
+                      Consultar costos de envío
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* CTA WhatsApp */}
+          <div className="mt-16 sm:mt-20 pt-8 border-t border-neutral-200/50 dark:border-white/10 flex flex-col items-center justify-center gap-4 text-center">
             <a
               href={WHATSAPP_FIRST_CONTACT_URL}
               target="_blank"
@@ -228,125 +342,16 @@ export default function Home() {
               <MessageCircle className="h-5 w-5" />
               Escribinos por WhatsApp
             </a>
-          </div>
-        </div>
-
-        <div className="container px-6 sm:px-16 pb-12 sm:pb-16">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 text-left">
-            {/* Contacto */}
-            <div className="min-w-0">
-              <h3 className="font-semibold text-sm sm:text-base uppercase tracking-[0.1em] text-neutral-500 dark:text-neutral-400 mb-6">
-                Contacto
-              </h3>
-              <ul className="flex flex-col gap-3 text-sm sm:text-base text-neutral-700 dark:text-neutral-300">
-                <li className="flex items-start gap-3">
-                  <Phone className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
-                  <div>
-                    <p className="font-medium text-neutral-900 dark:text-white">Teléfono</p>
-                    <a
-                      href="tel:+5491124063009"
-                      className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
-                    >
-                      +54 9 11 2406 3009
-                    </a>
-                  </div>
-                </li>
-                <li className="flex items-start gap-3">
-                  <Mail className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
-                  <div>
-                    <p className="font-medium text-neutral-900 dark:text-white">Ubicación</p>
-                    <p className="text-neutral-500 dark:text-neutral-400">Argentina</p>
-                  </div>
-                </li>
-              </ul>
-            </div>
-
-            {/* Métodos de Pago */}
-            <div className="min-w-0">
-              <h3 className="font-semibold text-sm sm:text-base uppercase tracking-[0.1em] text-neutral-500 dark:text-neutral-400 mb-6">
-                Métodos de Pago
-              </h3>
-              <ul className="flex flex-col gap-3 text-sm sm:text-base text-neutral-700 dark:text-neutral-300">
-                <li className="flex items-center gap-3">
-                  <span className="w-5 h-5 shrink-0 rounded bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center text-[10px] font-bold text-neutral-600 dark:text-neutral-400">
-                    <CreditCard className="h-3.5 w-3.5" />
-                  </span>
-                  <p className="font-medium text-neutral-900 dark:text-white">Efectivo</p>
-                </li>
-                <li className="flex items-center gap-3">
-                  <span className="w-5 h-5 shrink-0 rounded bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center text-[10px] font-bold text-neutral-600 dark:text-neutral-400">
-                    <CreditCard className="h-3.5 w-3.5" />
-                  </span>
-                  <p className="font-medium text-neutral-900 dark:text-white">Mercado Pago</p>
-                </li>
-              </ul>
-            </div>
-
-            {/* Opciones de Entrega */}
-            <div className="min-w-0">
-              <h3 className="font-semibold text-sm sm:text-base uppercase tracking-[0.1em] text-neutral-500 dark:text-neutral-400 mb-6">
-                Opciones de Entrega
-              </h3>
-              <ul className="flex flex-col gap-3 text-sm sm:text-base text-neutral-700 dark:text-neutral-300">
-                <li className="flex items-start gap-3">
-                  <Truck className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
-                  <div>
-                    <p className="font-medium text-neutral-900 dark:text-white">Envío a Domicilio</p>
-                  </div>
-                </li>
-                <li className="flex items-start gap-3">
-                  <Truck className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
-                  <div>
-                    <p className="font-medium text-neutral-900 dark:text-white">Envío a Todo el País</p>
-                  </div>
-                </li>
-                <li className="mt-3">
-                  <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                    Consultar costos de envío
-                  </p>
-                </li>
-              </ul>
-            </div>
-
-            {/* Seguinos */}
-            <div className="min-w-0">
-              <h3 className="font-semibold text-sm sm:text-base uppercase tracking-[0.1em] text-neutral-500 dark:text-neutral-400 mb-6">
-                Seguinos
-              </h3>
-              <ul className="flex flex-col gap-3 text-sm sm:text-base text-neutral-700 dark:text-neutral-300">
-                <li className="flex items-center gap-3">
-                  <a
-                    href="#"
-                    className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors"
-                  >
-                    <span className="w-5 h-5 shrink-0 rounded bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center">
-                      <span className="text-[10px] font-bold">IG</span>
-                    </span>
-                    Instagram
-                  </a>
-                </li>
-                <li className="flex items-center gap-3">
-                  <a
-                    href="#"
-                    className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors"
-                  >
-                    <span className="w-5 h-5 shrink-0 rounded bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center">
-                      <span className="text-[10px] font-bold">WA</span>
-                    </span>
-                    WhatsApp
-                  </a>
-                </li>
-              </ul>
-            </div>
+            <p className="text-xs text-neutral-500 dark:text-neutral-400">
+              Precios mayoristas en USD · Envíos a todo el país
+            </p>
           </div>
 
-          {/* Información legal */}
-          <div className="mt-10 sm:mt-12 pt-8 border-t border-neutral-200/50 dark:border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-500/60">
-              <p>© 2026 Cargadores Hoco EAC · Argentina</p>
-              <p>CUIT: 20-19025451-9</p>
-              <p>Defensa del Consumidor · 0800-666-1518</p>
-            </div>
+          {/* Legal */}
+          <div className="mt-12 sm:mt-16 pt-8 border-t border-neutral-200/50 dark:border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-xs text-neutral-500 dark:text-neutral-500/60">
+            <p>© 2026 Stock para tu Negocio · Argentina</p>
+            <p>CUIT: 20-19025451-9</p>
+            <p>Defensa del Consumidor · 0800-666-1518</p>
           </div>
         </div>
       </footer>

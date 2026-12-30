@@ -1,4 +1,4 @@
-# AGENTS.md — Hoco Catalog
+# AGENTS.md — Stock para tu Negocio (Hoco Catalog)
 
 Reglas no negociables para cualquier agente que trabaje en este repo.
 
