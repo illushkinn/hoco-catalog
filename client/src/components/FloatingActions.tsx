@@ -52,14 +52,10 @@ export default function FloatingActions() {
         onClick={() => track("whatsapp_float_click")}
         target="_blank"
         rel="noopener noreferrer"
-        className="relative flex h-14 w-14 items-center justify-center rounded-full ring-1 ring-inset ring-neutral-900/20 dark:ring-neutral-100/40 transition-all duration-300 hover:scale-110 focus-visible:ring-2 focus-visible:ring-offset-2 is-hidden:opacity-0 is-hidden:pointer-events-none"
+        className="flex h-14 w-14 items-center justify-center rounded-full ring-1 ring-inset ring-neutral-900/20 dark:ring-neutral-100/40 transition-all duration-300 hover:scale-110 focus-visible:ring-2 focus-visible:ring-offset-2 is-hidden:opacity-0 is-hidden:pointer-events-none"
         aria-label="Contactar por WhatsApp"
         title="Contactar por WhatsApp"
       >
-        <span
-          className="absolute inset-0 rounded-full bg-neutral-900/5 dark:bg-neutral-100/5 transition-opacity opacity-0 group-hover:opacity-100"
-          aria-hidden="true"
-        />
         <svg
           viewBox="0 0 24 24"
           fill="currentColor"

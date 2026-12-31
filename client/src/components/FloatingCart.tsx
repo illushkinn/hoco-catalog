@@ -65,7 +65,7 @@ export default function FloatingCart() {
       >
         <ShoppingCart className="w-6 h-6" />
         {itemCount > 0 && (
-          <span className="absolute -top-2.5 -right-2.5 bg-neutral-900 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold shadow-xl border-2 border-white">
+          <span className="absolute -top-2 -right-2 text-[10px] font-bold text-neutral-900 dark:text-white">
             {itemCount}
           </span>
         )}

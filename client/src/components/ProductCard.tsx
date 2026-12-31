@@ -163,7 +163,7 @@ export default function ProductCard({
             </span>
           )}
 
-          <div className="absolute bottom-4 left-4 right-4 z-10 flex flex-col items-stretch justify-end p-3">
+          <div className="mt-2 flex flex-col items-stretch justify-end p-3 px-4">
             <Button
               onClick={(event) => {
                 event.stopPropagation();

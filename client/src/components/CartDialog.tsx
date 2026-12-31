@@ -152,9 +152,9 @@ export default function CartDialog({ open, onOpenChange, triggerRef }: CartDialo
               <Button
                 type="button"
                 onClick={handleWhatsAppOrder}
-                className="w-full min-h-[48px] bg-green-600 text-white font-semibold"
+                className="min-h-[48px] bg-green-600 text-white font-semibold"
               >
-                Enviar pedido por WhatsApp
+                Enviar pedido
               </Button>
               <p className="text-center text-xs text-gray-600 dark:text-gray-400">
                 Se abre WhatsApp con tu pedido. Coordinamos stock y pago.

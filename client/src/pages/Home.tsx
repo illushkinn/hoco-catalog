@@ -73,9 +73,9 @@ export default function Home() {
         {/* Subtle background grain */}
         <div className="absolute inset-0 pointer-events-none opacity-[0.03] dark:opacity-[0.06] bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJmIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjc0IiBudW1PY3RhdmVzPSIzIiAvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbHRlcj0idXJsKCNmKSIgb3BhY2l0eT0iMCIgLz48L3N2Zz4=')]" />
 
-        <div className="container px-6 md:px-16 pt-7 md:pt-8 flex-1 flex flex-col items-start justify-start text-left">
+        <div className="container px-6 md:px-16 pt-7 md:pt-8 flex-1 flex flex-col items-center justify-center text-center md:items-start md:justify-start md:text-left">
           <motion.div
-            className="flex-1 flex flex-col items-start justify-start pb-8 md:grid md:grid-cols-2 md:items-start md:gap-x-12 md:pb-12 md:text-left"
+            className="flex-1 flex flex-col items-center justify-center pb-8 md:grid md:grid-cols-2 md:items-start md:gap-x-12 md:pb-12 md:text-left"
             initial="hidden"
             animate="visible"
             variants={{
@@ -124,7 +124,7 @@ export default function Home() {
                 hidden: { opacity: 0, y: 20 },
                 visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.25, 0.1, 0.25, 1] } },
               }}
-              className="flex flex-row flex-wrap items-center gap-5 sm:gap-7 mt-8 sm:mt-10 md:col-start-1 md:row-start-2"
+              className="flex flex-row flex-wrap items-center gap-5 sm:gap-7 mt-4 sm:mt-6 md:col-start-1 md:row-start-2"
             >
               <div className="flex items-center gap-2 text-sm sm:text-base text-neutral-600 dark:text-neutral-400">
                 <span className="text-amber-600 dark:text-amber-400 text-base sm:text-lg" aria-hidden="true">✓</span>
@@ -327,22 +327,6 @@ export default function Home() {
                 </ul>
               </div>
             </div>
-          </div>
-
-          {/* CTA WhatsApp */}
-          <div className="mt-16 sm:mt-20 pt-8 border-t border-neutral-200/50 dark:border-white/10 flex flex-col items-center justify-center gap-4 text-center">
-            <a
-              href={WHATSAPP_FIRST_CONTACT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-[0.77em] bg-green-600 text-base font-semibold text-white shadow-sm transition hover:bg-green-500 focus-visible:ring-2 focus-visible:ring-green-500/50 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-900"
-            >
-              <MessageCircle className="h-5 w-5" />
-              Escribinos por WhatsApp
-            </a>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">
-              Precios mayoristas en USD · Envíos a todo el país
-            </p>
           </div>
 
           {/* Legal */}
