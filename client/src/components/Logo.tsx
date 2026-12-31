@@ -45,7 +45,7 @@ export function LogoText({ className }: { className?: string }) {
       <span className="text-xl font-bold tracking-tight text-neutral-900 dark:text-white">
         STOCK
       </span>
-      <span className="text-xs font-bold tracking-wider text-green-600 dark:text-green-400 uppercase">
+      <span className="text-xs font-bold tracking-wider text-green-600 dark:text-green-400">
         para tu negocio
       </span>
     </span>

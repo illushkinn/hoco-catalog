@@ -124,7 +124,7 @@ export default function Home() {
                 hidden: { opacity: 0, y: 20 },
                 visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.25, 0.1, 0.25, 1] } },
               }}
-              className="flex flex-row flex-wrap items-center gap-5 sm:gap-7 mt-2 sm:mt-4 md:col-start-1 md:row-start-2"
+              className="flex flex-row flex-wrap items-center gap-5 sm:gap-7 mt-0 sm:mt-2 md:col-start-1 md:row-start-2"
             >
               <div className="flex items-center gap-2 text-sm sm:text-base text-neutral-600 dark:text-neutral-400">
                 <span className="text-amber-600 dark:text-amber-400 text-base sm:text-lg" aria-hidden="true">✓</span>

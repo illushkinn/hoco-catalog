@@ -21,10 +21,28 @@ export default function FloatingCart() {
   const [dialogMounted, setDialogMounted] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const itemCount = getItemCount();
+  const previousOverflow = useRef<string>("");
+  const previousTouchAction = useRef<string>("");
+  const isMountedRef = useRef(false);
 
   const openCart = () => {
+    if (isMountedRef.current) return;
+    isMountedRef.current = true;
     setDialogMounted(true);
     setIsOpen(true);
+    // Bloquear scroll y pan del cuerpo mientras el carrito está abierto.
+    previousOverflow.current = document.body.style.overflow;
+    previousTouchAction.current = document.body.style.touchAction;
+    document.body.style.overflow = "hidden";
+    document.body.style.touchAction = "none";
+  };
+
+  const closeCart = () => {
+    setIsOpen(false);
+    isMountedRef.current = false;
+    // Restaurar scroll y pan del cuerpo al cerrar el carrito.
+    document.body.style.overflow = previousOverflow.current;
+    document.body.style.touchAction = previousTouchAction.current;
   };
 
   // El toast "Ver carrito" abre este panel vía evento global.
@@ -33,6 +51,15 @@ export default function FloatingCart() {
     window.addEventListener("hoco:open-cart", openCartOnEvent);
     return () => window.removeEventListener("hoco:open-cart", openCartOnEvent);
   }, []);
+
+  // Restaurar scroll y pan cuando el diálogo se cierra desde el X o click fuera.
+  useEffect(() => {
+    if (!isOpen) {
+      document.body.style.overflow = previousOverflow.current;
+      document.body.style.touchAction = previousTouchAction.current;
+      isMountedRef.current = false;
+    }
+  }, [isOpen]);
 
   // Precarga del chunk del diálogo en idle: el primer click no espera la red.
   // No hay scroll lock manual: con modal=true el Dialog del SDK ya vuelve
@@ -55,7 +82,7 @@ export default function FloatingCart() {
       <button
         ref={triggerRef}
         type="button"
-        onClick={() => (isOpen ? setIsOpen(false) : openCart())}
+        onClick={() => (isOpen ? closeCart() : openCart())}
         onMouseEnter={preloadCartDialog}
         onFocus={preloadCartDialog}
         onPointerDown={preloadCartDialog}
