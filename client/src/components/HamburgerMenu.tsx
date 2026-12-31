@@ -169,7 +169,7 @@ export default function HamburgerMenu({
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(true)}
-        className="flex min-h-[52px] items-center justify-center rounded-full ring-1 ring-black/10 backdrop-blur-md px-8 pt-3 pb-3 focus-visible:ring-2 focus-visible:ring-offset-2 dark:ring-white/20"
+        className="flex min-h-[52px] items-center justify-center rounded-full backdrop-blur-md px-8 pt-3 pb-3 focus-visible:ring-2 focus-visible:ring-offset-2 dark:ring-white/20"
         aria-label="Abrir menú de navegación"
         aria-expanded={isOpen}
         aria-haspopup="dialog"
@@ -344,25 +344,7 @@ export default function HamburgerMenu({
                 </section>
               </div>
 
-              {/* Footer estilo checkout: CTA de WhatsApp siempre visible */}
-              <div className="shrink-0 border-t border-black/10 bg-white/60 px-5 py-4 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-950/60">
-                <a
-                  href={WHATSAPP_FIRST_CONTACT_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => {
-                    track("whatsapp_float_click", { source: "menu" });
-                    closeMenu(false);
-                  }}
-                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[0.77em] bg-green-600 px-4 text-base font-semibold text-white transition hover:bg-green-500 focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:ring-offset-2 focus-visible:outline-none"
-                >
-                  <MessageCircle className="h-5 w-5 shrink-0" />
-                  Escribinos por WhatsApp
-                </a>
-                <p className="mt-3 text-center text-xs text-neutral-500 dark:text-white/50">
-                  Precios mayoristas en USD · Envíos a todo el país
-                </p>
-              </div>
+
             </div>
           </>,
           document.body,
