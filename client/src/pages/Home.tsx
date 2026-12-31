@@ -54,7 +54,7 @@ export default function Home() {
           className="container py-1.5 sm:py-2"
         >
           <div className="flex flex-row items-center justify-between gap-4 min-w-0">
-            <div className="flex items-center gap-3 px-4 py-2">
+            <div className="flex items-center gap-3 px-4 pt-6 pb-2">
               <LogoText />
             </div>
             <HamburgerMenu
@@ -73,9 +73,9 @@ export default function Home() {
         {/* Subtle background grain */}
         <div className="absolute inset-0 pointer-events-none opacity-[0.03] dark:opacity-[0.06] bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJmIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjc0IiBudW1PY3RhdmVzPSIzIiAvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbHRlcj0idXJsKCNmKSIgb3BhY2l0eT0iMCIgLz48L3N2Zz4=')]" />
 
-        <div className="container px-6 md:px-16 pt-7 md:pt-8 flex-1 flex flex-col items-start justify-start text-right sm:text-center md:text-left md:items-start md:justify-start">
+        <div className="container px-6 md:px-16 pt-7 md:pt-8 flex-1 flex flex-col items-start justify-start text-left">
           <motion.div
-            className="flex-1 flex flex-col items-center justify-center pb-8 md:grid md:grid-cols-2 md:items-end md:gap-x-12 md:pb-12 md:text-left"
+            className="flex-1 flex flex-col items-start justify-start pb-8 md:grid md:grid-cols-2 md:items-start md:gap-x-12 md:pb-12 md:text-left"
             initial="hidden"
             animate="visible"
             variants={{
@@ -224,7 +224,7 @@ export default function Home() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 sm:gap-16">
             {/* Brand */}
             <div className="lg:col-span-1">
-              <div className="flex items-center gap-3 mb-8 px-4 py-2">
+              <div className="flex items-center gap-3 mb-8 px-4 pt-6 pb-2">
                 <LogoText />
               </div>
               <p className="text-sm text-neutral-600 dark:text-neutral-400 max-w-xs leading-relaxed">

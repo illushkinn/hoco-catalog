@@ -169,7 +169,7 @@ export default function HamburgerMenu({
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(true)}
-        className="flex min-h-[44px] items-center justify-center rounded-full bg-neutral-900/80 ring-1 ring-black/10 backdrop-blur-md px-6 pt-4 pb-2 focus-visible:ring-2 focus-visible:ring-offset-2 dark:ring-white/20"
+        className="flex min-h-[52px] items-center justify-center rounded-full bg-neutral-900/80 ring-1 ring-black/10 backdrop-blur-md px-8 pt-6 pb-3 focus-visible:ring-2 focus-visible:ring-offset-2 dark:ring-white/20"
         aria-label="Abrir menú de navegación"
         aria-expanded={isOpen}
         aria-haspopup="dialog"

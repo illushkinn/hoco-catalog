@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Search, X } from "lucide-react";
+import { Search, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import ProductCard from "@/components/ProductCard";
@@ -16,8 +16,8 @@ import { searchProducts, type SearchResult } from "@/lib/search";
 import { applyCatalogFilters, type SortMode } from "@/lib/catalogFilters";
 import { track } from "@/lib/telemetry";
 
-const PAGE_SIZE = 48;
-const SEARCH_PAGE_SIZE = 60;
+const PAGE_SIZE = 16;
+const SEARCH_PAGE_SIZE = 16;
 const SEARCH_DEBOUNCE_MS = 250;
 /** Chip "Todo": vistas mezcladas de todos los grupos sobre el search-index. */
 const ALL_GROUP = "__all__";
@@ -37,14 +37,13 @@ export default function CatalogBrowser({
   const [categorySlug, setCategorySlug] = useState<string | null>(null);
   const [category, setCategory] = useState<CatalogCategory | null>(null);
   const [categoryLoading, setCategoryLoading] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [, setVisibleCount] = useState(PAGE_SIZE);
   const [availableOnly, setAvailableOnly] = useState(false);
   const [sortBy, setSortBy] = useState<SortMode>("default");
   const [searchVisible, setSearchVisible] = useState(SEARCH_PAGE_SIZE);
   const [modelFilter, setModelFilter] = useState("");
   const [allProducts, setAllProducts] = useState<SearchProduct[] | null>(null);
-
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   const [searchResult, setSearchResult] = useState<SearchResult | null>(null);
   const [searchLoading, setSearchLoading] = useState(false);
@@ -107,6 +106,7 @@ export default function CatalogBrowser({
         if (cancelled) return;
         setAllProducts(data);
         setVisibleCount(PAGE_SIZE);
+        setCurrentPage(1);
       })
       .catch((error: unknown) => {
         if (!cancelled) {
@@ -140,6 +140,7 @@ export default function CatalogBrowser({
         if (cancelled) return;
         setCategory(data);
         setVisibleCount(PAGE_SIZE);
+        setCurrentPage(1);
       })
       .catch((error: unknown) => {
         if (!cancelled) {
@@ -180,6 +181,7 @@ export default function CatalogBrowser({
     setSearchLoading(true);
     setSearchError(null);
     setSearchVisible(SEARCH_PAGE_SIZE);
+    setCurrentPage(1);
 
     const timer = window.setTimeout(async () => {
       try {
@@ -187,6 +189,7 @@ export default function CatalogBrowser({
         if (!cancelled) {
           const result = searchProducts(products, query);
           setSearchResult(result);
+        setCurrentPage(1);
           if (result.total === 0) {
             track("search_zero", { query, results: 0 });
           } else {
@@ -244,28 +247,10 @@ export default function CatalogBrowser({
     [catalogSource, availableOnly, modelFilter, sortBy],
   );
 
-  const visibleProducts = filteredProducts.slice(0, visibleCount);
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const visibleProducts = filteredProducts.slice(start, start + PAGE_SIZE);
+  const totalPages = Math.ceil(filteredProducts.length / PAGE_SIZE);
   const isSearching = searchTerm.trim().length >= 2;
-
-  // Carga automática: cuando el sentinel queda cerca del viewport,
-  // se despliegan las siguientes PAGE_SIZE productos.
-  useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
-    const node = sentinelRef.current;
-    if (!node) return;
-    if (visibleCount >= filteredProducts.length) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setVisibleCount((count) => count + PAGE_SIZE);
-        }
-      },
-      { rootMargin: "600px" },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [visibleCount, filteredProducts.length]);
 
   return (
     <section id="catalogo" className="mb-8 sm:mb-12">
@@ -503,6 +488,7 @@ export default function CatalogBrowser({
                   onChange={(event) => {
                     setSortBy(event.target.value as SortMode);
                     setVisibleCount(PAGE_SIZE);
+                    setCurrentPage(1);
                   }}
                   className="min-h-[44px] rounded-[0.77em] bg-white/85 px-3 text-sm font-medium text-neutral-900 ring-1 ring-black/10 dark:bg-neutral-950/60 dark:text-white dark:ring-white/15"
                 >
@@ -556,6 +542,7 @@ export default function CatalogBrowser({
                 onChange={(event) => {
                   setModelFilter(event.target.value);
                   setVisibleCount(PAGE_SIZE);
+                  setCurrentPage(1);
                 }}
                 placeholder="Filtrar por modelo, ej. iPhone 16"
                 className="h-11 w-full rounded-[0.77em] bg-white/85 px-3 pr-10 text-sm font-medium text-neutral-900 ring-1 ring-black/10 placeholder:text-neutral-400 dark:bg-neutral-950/60 dark:text-white dark:ring-white/15 dark:placeholder:text-white/40"
@@ -617,26 +604,33 @@ export default function CatalogBrowser({
 
               <div className="mt-6 flex flex-col items-center gap-3">
                 <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                  Mostrando {visibleProducts.length.toLocaleString("es-AR")} de{" "}
-                  {filteredProducts.length.toLocaleString("es-AR")}
+                  Página {currentPage} de {totalPages} ·{" "}
+                  {filteredProducts.length.toLocaleString("es-AR")} productos
                 </p>
-                {visibleCount < filteredProducts.length &&
-                  (typeof IntersectionObserver === "undefined" ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
-                      className="min-h-[48px] rounded-[0.77em] bg-white/85 px-4 font-semibold text-neutral-900 ring-1 ring-black/10 transition hover:bg-black/5 dark:bg-neutral-950/60 dark:text-white dark:ring-white/15 dark:hover:bg-white/10"
-                    >
-                      Cargar más
-                    </Button>
-                  ) : (
-                    <div
-                      ref={sentinelRef}
-                      aria-hidden="true"
-                      className="h-10 w-full"
-                    />
-                  ))}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCurrentPage((p) => Math.max(p - 1, 1))
+                    }
+                    disabled={currentPage === 1}
+                    className="min-h-[56px] min-w-[56px] rounded-full bg-white/85 flex items-center justify-center text-neutral-900 font-bold text-2xl ring-1 ring-black/10 transition disabled:opacity-40 disabled:cursor-not-allowed dark:bg-neutral-950/60 dark:text-white dark:ring-white/15 hover:bg-black/5 dark:hover:bg-white/10"
+                  >
+                    <ChevronLeft className="w-7 h-7" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCurrentPage((p) => Math.min(p + 1, totalPages))
+                    }
+                    disabled={
+                      currentPage >= totalPages || totalPages === 0
+                    }
+                    className="min-h-[56px] min-w-[56px] rounded-full bg-white/85 flex items-center justify-center text-neutral-900 font-bold text-2xl ring-1 ring-black/10 transition disabled:opacity-40 disabled:cursor-not-allowed dark:bg-neutral-950/60 dark:text-white dark:ring-white/15 hover:bg-black/5 dark:hover:bg-white/10"
+                  >
+                    <ChevronRight className="w-7 h-7" />
+                  </button>
+                </div>
               </div>
             </>
           ) : (
